@@ -26,6 +26,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("summary", help="Show total spent per month")
 
+    p_export = sub.add_parser("export", help="Export all expenses to a CSV file")
+    p_export.add_argument("path", help="Destination CSV path")
+
     return parser
 
 
@@ -73,6 +76,11 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         for month, total in summary.items():
             print(f"{month}  {total:8.2f}")
+        return 0
+
+    if args.command == "export":
+        count = store.export_csv(args.path)
+        print(f"Exported {count} expense(s) to {args.path}")
         return 0
 
     return 1

@@ -52,3 +52,14 @@ def test_monthly_summary(tmp_path):
     store.add(Expense(amount=7.0, description="C", created_at="2026-02-01T10:00:00+00:00"))
     summary = store.monthly_summary()
     assert summary == {"2026-01": 15.0, "2026-02": 7.0}
+
+
+def test_export_csv(tmp_path):
+    store = ExpenseStore(tmp_path / "data.json")
+    store.add(Expense(amount=10.0, description="Coffee", category="food"))
+    out = tmp_path / "out.csv"
+    count = store.export_csv(out)
+    assert count == 1
+    text = out.read_text(encoding="utf-8")
+    assert "created_at,amount,category,description" in text
+    assert "Coffee" in text
