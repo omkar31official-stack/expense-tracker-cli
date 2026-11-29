@@ -28,6 +28,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("categories", help="Show total spent per category")
 
+    p_find = sub.add_parser("find", help="Find expenses by description text")
+    p_find.add_argument("query", help="Text to search for")
+
     p_export = sub.add_parser("export", help="Export all expenses to a CSV file")
     p_export.add_argument("path", help="Destination CSV path")
 
@@ -92,6 +95,15 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         for category, total in totals.items():
             print(f"{category:15} {total:8.2f}")
+        return 0
+
+    if args.command == "find":
+        matches = store.find(args.query)
+        if not matches:
+            print("No matching expenses.")
+            return 0
+        for e in matches:
+            print(f"{e.created_at[:10]}  {e.amount:8.2f}  [{e.category}] {e.description}")
         return 0
 
     return 1

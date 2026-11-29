@@ -80,6 +80,11 @@ class ExpenseStore:
             totals[e.category] = round(totals.get(e.category, 0.0) + e.amount, 2)
         return dict(sorted(totals.items()))
 
+    def find(self, query: str) -> list[Expense]:
+        """Return expenses whose description contains query (case-insensitive)."""
+        q = query.lower()
+        return [e for e in self._load() if q in e.description.lower()]
+
     def monthly_summary(self) -> dict[str, float]:
         """Return total spent per YYYY-MM month, sorted by month."""
         totals: dict[str, float] = {}
