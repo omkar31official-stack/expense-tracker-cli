@@ -71,3 +71,13 @@ def test_category_totals(tmp_path):
     store.add(Expense(amount=5.0, description="Bus", category="travel"))
     store.add(Expense(amount=2.5, description="Tea", category="food"))
     assert store.category_totals() == {"food": 12.5, "travel": 5.0}
+
+
+def test_find(tmp_path):
+    store = ExpenseStore(tmp_path / "data.json")
+    store.add(Expense(amount=10.0, description="Morning Coffee"))
+    store.add(Expense(amount=5.0, description="Bus ticket"))
+    store.add(Expense(amount=3.0, description="coffee beans"))
+    found = store.find("COFFEE")
+    assert len(found) == 2
+    assert all("coffee" in e.description.lower() for e in found)
