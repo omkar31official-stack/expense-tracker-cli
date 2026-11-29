@@ -37,7 +37,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.amount <= 0:
             print("error: amount must be positive", file=sys.stderr)
             return 1
-        store.add(Expense(amount=args.amount, description=args.description, category=args.category))
+        if not args.description.strip():
+            print("error: description must not be empty", file=sys.stderr)
+            return 1
+        store.add(Expense(amount=args.amount, description=args.description.strip(), category=args.category))
         print(f"Added: {args.description} ({args.amount:.2f})")
         return 0
 

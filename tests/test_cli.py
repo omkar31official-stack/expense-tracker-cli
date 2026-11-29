@@ -1,0 +1,37 @@
+import expense_tracker.cli as cli
+from expense_tracker.store import ExpenseStore
+
+
+def _use_tmp_store(monkeypatch, tmp_path):
+    store = ExpenseStore(tmp_path / "data.json")
+    monkeypatch.setattr(cli, "ExpenseStore", lambda *a, **k: store)
+    return store
+
+
+def test_add_and_list(monkeypatch, tmp_path, capsys):
+    _use_tmp_store(monkeypatch, tmp_path)
+    assert cli.main(["add", "12.5", "Lunch", "--category", "food"]) == 0
+    assert cli.main(["list"]) == 0
+    out = capsys.readouterr().out
+    assert "Lunch" in out and "12.50" in out
+
+
+def test_add_rejects_non_positive(monkeypatch, tmp_path, capsys):
+    _use_tmp_store(monkeypatch, tmp_path)
+    assert cli.main(["add", "-5", "Bad"]) == 1
+    assert "must be positive" in capsys.readouterr().err
+
+
+def test_add_rejects_empty_description(monkeypatch, tmp_path, capsys):
+    _use_tmp_store(monkeypatch, tmp_path)
+    assert cli.main(["add", "5", "   "]) == 1
+    assert "must not be empty" in capsys.readouterr().err
+
+
+def test_delete_flow(monkeypatch, tmp_path, capsys):
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee"])
+    assert cli.main(["delete", "1"]) == 0
+    assert "Deleted" in capsys.readouterr().out
+    assert cli.main(["total"]) == 0
+    assert "Total: 0.00" in capsys.readouterr().out
