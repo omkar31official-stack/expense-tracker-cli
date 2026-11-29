@@ -58,5 +58,17 @@ class ExpenseStore:
     def list(self) -> list[Expense]:
         return self._load()
 
+    def delete(self, index: int) -> Expense:
+        """Delete the expense at the given 1-based index and return it."""
+        expenses = self._load()
+        if index < 1 or index > len(expenses):
+            raise IndexError(f"no expense at position {index}")
+        removed = expenses.pop(index - 1)
+        self._save(expenses)
+        return removed
+
     def total(self) -> float:
         return round(sum(e.amount for e in self._load()), 2)
+
+    def by_category(self, category: str) -> list[Expense]:
+        return [e for e in self._load() if e.category == category]

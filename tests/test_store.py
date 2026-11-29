@@ -13,3 +13,24 @@ def test_empty_store(tmp_path):
     store = ExpenseStore(tmp_path / "data.json")
     assert store.list() == []
     assert store.total() == 0
+
+
+def test_delete(tmp_path):
+    store = ExpenseStore(tmp_path / "data.json")
+    store.add(Expense(amount=10.0, description="Coffee"))
+    store.add(Expense(amount=5.0, description="Bus"))
+    removed = store.delete(1)
+    assert removed.description == "Coffee"
+    assert store.total() == 5.0
+    assert len(store.list()) == 1
+
+
+def test_delete_out_of_range(tmp_path):
+    store = ExpenseStore(tmp_path / "data.json")
+    store.add(Expense(amount=10.0, description="Coffee"))
+    try:
+        store.delete(5)
+    except IndexError:
+        pass
+    else:
+        raise AssertionError("expected IndexError")

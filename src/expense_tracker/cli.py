@@ -20,6 +20,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("list", help="List all expenses")
     sub.add_parser("total", help="Show total spent")
 
+    p_del = sub.add_parser("delete", help="Delete an expense by its position")
+    p_del.add_argument("index", type=int, help="1-based position from 'list'")
+
     return parser
 
 
@@ -40,8 +43,17 @@ def main(argv: list[str] | None = None) -> int:
         if not expenses:
             print("No expenses yet.")
             return 0
-        for e in expenses:
-            print(f"{e.created_at[:10]}  {e.amount:8.2f}  [{e.category}] {e.description}")
+        for i, e in enumerate(expenses, start=1):
+            print(f"{i}. {e.created_at[:10]}  {e.amount:8.2f}  [{e.category}] {e.description}")
+        return 0
+
+    if args.command == "delete":
+        try:
+            removed = store.delete(args.index)
+        except IndexError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        print(f"Deleted: {removed.description} ({removed.amount:.2f})")
         return 0
 
     if args.command == "total":
