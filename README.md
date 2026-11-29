@@ -15,11 +15,27 @@ pip install -e .
 # Add an expense
 expense add 12.50 "Lunch" --category food
 
-# List all expenses
+# List all expenses (numbered)
 expense list
+
+# List only one category
+expense list --category food
+
+# Delete an expense by its position from 'list'
+expense delete 2
 
 # Show total spent
 expense total
+
+# Show total spent per month
+expense summary
+```
+
+## Development
+
+```bash
+pip install -e .
+python -m pytest
 ```
 
 ## Why
