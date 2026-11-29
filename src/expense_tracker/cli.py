@@ -17,7 +17,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_add.add_argument("description", help="What it was for")
     p_add.add_argument("--category", default="uncategorized", help="Category")
 
-    sub.add_parser("list", help="List all expenses")
+    p_list = sub.add_parser("list", help="List all expenses")
+    p_list.add_argument("--category", help="Only show this category")
     sub.add_parser("total", help="Show total spent")
 
     p_del = sub.add_parser("delete", help="Delete an expense by its position")
@@ -39,7 +40,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "list":
-        expenses = store.list()
+        expenses = store.by_category(args.category) if args.category else store.list()
         if not expenses:
             print("No expenses yet.")
             return 0

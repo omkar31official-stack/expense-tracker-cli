@@ -34,3 +34,12 @@ def test_delete_out_of_range(tmp_path):
         pass
     else:
         raise AssertionError("expected IndexError")
+
+
+def test_by_category(tmp_path):
+    store = ExpenseStore(tmp_path / "data.json")
+    store.add(Expense(amount=10.0, description="Coffee", category="food"))
+    store.add(Expense(amount=5.0, description="Bus", category="travel"))
+    food = store.by_category("food")
+    assert len(food) == 1
+    assert food[0].description == "Coffee"
