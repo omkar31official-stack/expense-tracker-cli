@@ -24,6 +24,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_del = sub.add_parser("delete", help="Delete an expense by its position")
     p_del.add_argument("index", type=int, help="1-based position from 'list'")
 
+    sub.add_parser("summary", help="Show total spent per month")
+
     return parser
 
 
@@ -59,6 +61,15 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "total":
         print(f"Total: {store.total():.2f}")
+        return 0
+
+    if args.command == "summary":
+        summary = store.monthly_summary()
+        if not summary:
+            print("No expenses yet.")
+            return 0
+        for month, total in summary.items():
+            print(f"{month}  {total:8.2f}")
         return 0
 
     return 1

@@ -43,3 +43,12 @@ def test_by_category(tmp_path):
     food = store.by_category("food")
     assert len(food) == 1
     assert food[0].description == "Coffee"
+
+
+def test_monthly_summary(tmp_path):
+    store = ExpenseStore(tmp_path / "data.json")
+    store.add(Expense(amount=10.0, description="A", created_at="2026-01-15T10:00:00+00:00"))
+    store.add(Expense(amount=5.0, description="B", created_at="2026-01-20T10:00:00+00:00"))
+    store.add(Expense(amount=7.0, description="C", created_at="2026-02-01T10:00:00+00:00"))
+    summary = store.monthly_summary()
+    assert summary == {"2026-01": 15.0, "2026-02": 7.0}
