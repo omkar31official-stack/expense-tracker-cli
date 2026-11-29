@@ -1,0 +1,55 @@
+"""Command-line interface for expense-tracker-cli."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+
+from .store import Expense, ExpenseStore
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="expense", description="Track personal expenses.")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_add = sub.add_parser("add", help="Add an expense")
+    p_add.add_argument("amount", type=float, help="Amount spent")
+    p_add.add_argument("description", help="What it was for")
+    p_add.add_argument("--category", default="uncategorized", help="Category")
+
+    sub.add_parser("list", help="List all expenses")
+    sub.add_parser("total", help="Show total spent")
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    store = ExpenseStore()
+
+    if args.command == "add":
+        if args.amount <= 0:
+            print("error: amount must be positive", file=sys.stderr)
+            return 1
+        store.add(Expense(amount=args.amount, description=args.description, category=args.category))
+        print(f"Added: {args.description} ({args.amount:.2f})")
+        return 0
+
+    if args.command == "list":
+        expenses = store.list()
+        if not expenses:
+            print("No expenses yet.")
+            return 0
+        for e in expenses:
+            print(f"{e.created_at[:10]}  {e.amount:8.2f}  [{e.category}] {e.description}")
+        return 0
+
+    if args.command == "total":
+        print(f"Total: {store.total():.2f}")
+        return 0
+
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

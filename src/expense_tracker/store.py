@@ -1,0 +1,62 @@
+"""Core storage and expense logic for expense-tracker-cli."""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, asdict, field
+from datetime import datetime, timezone
+from pathlib import Path
+
+DEFAULT_DATA_FILE = Path(__file__).resolve().parent.parent / "data.json"
+
+
+@dataclass
+class Expense:
+    amount: float
+    description: str
+    category: str = "uncategorized"
+    created_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Expense":
+        return cls(
+            amount=float(data["amount"]),
+            description=data["description"],
+            category=data.get("category", "uncategorized"),
+            created_at=data.get("created_at", ""),
+        )
+
+
+class ExpenseStore:
+    """Reads and writes expenses to a JSON file."""
+
+    def __init__(self, path: Path | str = DEFAULT_DATA_FILE) -> None:
+        self.path = Path(path)
+
+    def _load(self) -> list[Expense]:
+        if not self.path.exists():
+            return []
+        raw = json.loads(self.path.read_text(encoding="utf-8"))
+        return [Expense.from_dict(item) for item in raw]
+
+    def _save(self, expenses: list[Expense]) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        payload = [e.to_dict() for e in expenses]
+        self.path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+    def add(self, expense: Expense) -> Expense:
+        expenses = self._load()
+        expenses.append(expense)
+        self._save(expenses)
+        return expense
+
+    def list(self) -> list[Expense]:
+        return self._load()
+
+    def total(self) -> float:
+        return round(sum(e.amount for e in self._load()), 2)
