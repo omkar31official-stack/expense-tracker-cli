@@ -58,6 +58,10 @@ class ExpenseStore:
     def list(self) -> list[Expense]:
         return self._load()
 
+    def in_month(self, month: str) -> list[Expense]:
+        """Return expenses whose created_at falls in the given YYYY-MM month."""
+        return [e for e in self._load() if e.created_at[:7] == month]
+
     def delete(self, index: int) -> Expense:
         """Delete the expense at the given 1-based index and return it."""
         expenses = self._load()

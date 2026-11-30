@@ -81,3 +81,11 @@ def test_find(tmp_path):
     found = store.find("COFFEE")
     assert len(found) == 2
     assert all("coffee" in e.description.lower() for e in found)
+
+
+def test_in_month(tmp_path):
+    store = ExpenseStore(tmp_path / "data.json")
+    store.add(Expense(amount=10.0, description="A", created_at="2026-01-15T10:00:00+00:00"))
+    store.add(Expense(amount=5.0, description="B", created_at="2026-02-20T10:00:00+00:00"))
+    jan = store.in_month("2026-01")
+    assert len(jan) == 1 and jan[0].description == "A"
