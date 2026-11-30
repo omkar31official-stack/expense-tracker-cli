@@ -143,3 +143,15 @@ def test_clear(tmp_path):
     assert store.clear() == 2
     assert store.list() == []
     assert store.total() == 0
+
+
+def test_import_csv_roundtrip(tmp_path):
+    store = ExpenseStore(tmp_path / "data.json")
+    store.add(Expense(amount=10.0, description="Coffee", category="food"))
+    store.add(Expense(amount=5.0, description="Bus", category="travel"))
+    out = tmp_path / "out.csv"
+    store.export_csv(out)
+    store.clear()
+    assert store.import_csv(out) == 2
+    assert store.total() == 15.0
+    assert store.by_category("food")[0].description == "Coffee"

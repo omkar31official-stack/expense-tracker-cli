@@ -55,6 +55,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_export = sub.add_parser("export", help="Export all expenses to a CSV file")
     p_export.add_argument("path", help="Destination CSV path")
 
+    p_import = sub.add_parser("import", help="Import expenses from a CSV file")
+    p_import.add_argument("path", help="Source CSV path")
+
     return parser
 
 
@@ -130,6 +133,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "export":
         count = store.export_csv(args.path)
         print(f"Exported {count} expense(s) to {args.path}")
+        return 0
+
+    if args.command == "import":
+        count = store.import_csv(args.path)
+        print(f"Imported {count} expense(s) from {args.path}")
         return 0
 
     if args.command == "categories":
