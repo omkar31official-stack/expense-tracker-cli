@@ -35,3 +35,13 @@ def test_delete_flow(monkeypatch, tmp_path, capsys):
     assert "Deleted" in capsys.readouterr().out
     assert cli.main(["total"]) == 0
     assert "Total: 0.00" in capsys.readouterr().out
+
+
+def test_list_sort_amount(monkeypatch, tmp_path, capsys):
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "5", "cheap"])
+    cli.main(["add", "50", "pricey"])
+    capsys.readouterr()  # clear add output
+    assert cli.main(["list", "--sort", "amount"]) == 0
+    out = capsys.readouterr().out
+    assert out.index("pricey") < out.index("cheap")

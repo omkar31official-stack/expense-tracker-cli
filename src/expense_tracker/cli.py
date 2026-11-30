@@ -20,6 +20,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_list = sub.add_parser("list", help="List all expenses")
     p_list.add_argument("--category", help="Only show this category")
     p_list.add_argument("--month", help="Only show this month (YYYY-MM)")
+    p_list.add_argument("--sort", choices=["date", "amount"], default="date", help="Sort order (default: date)")
     sub.add_parser("total", help="Show total spent")
 
     p_del = sub.add_parser("delete", help="Delete an expense by its position")
@@ -70,6 +71,8 @@ def main(argv: list[str] | None = None) -> int:
             expenses = [e for e in expenses if e.category == args.category]
         if args.month:
             expenses = [e for e in expenses if e.created_at[:7] == args.month]
+        if args.sort == "amount":
+            expenses = sorted(expenses, key=lambda e: e.amount, reverse=True)
         if not expenses:
             print("No expenses yet.")
             return 0
