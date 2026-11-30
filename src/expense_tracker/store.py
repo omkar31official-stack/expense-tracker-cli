@@ -71,6 +71,21 @@ class ExpenseStore:
         self._save(expenses)
         return removed
 
+    def edit(self, index: int, *, amount: float | None = None, description: str | None = None, category: str | None = None) -> Expense:
+        """Update fields of the expense at the given 1-based index."""
+        expenses = self._load()
+        if index < 1 or index > len(expenses):
+            raise IndexError(f"no expense at position {index}")
+        expense = expenses[index - 1]
+        if amount is not None:
+            expense.amount = amount
+        if description is not None:
+            expense.description = description
+        if category is not None:
+            expense.category = category
+        self._save(expenses)
+        return expense
+
     def total(self) -> float:
         return round(sum(e.amount for e in self._load()), 2)
 

@@ -89,3 +89,16 @@ def test_in_month(tmp_path):
     store.add(Expense(amount=5.0, description="B", created_at="2026-02-20T10:00:00+00:00"))
     jan = store.in_month("2026-01")
     assert len(jan) == 1 and jan[0].description == "A"
+
+
+def test_edit(tmp_path):
+    store = ExpenseStore(tmp_path / "data.json")
+    store.add(Expense(amount=10.0, description="Coffee", category="food"))
+    updated = store.edit(1, amount=12.0, description="Big coffee")
+    assert updated.amount == 12.0
+    assert updated.description == "Big coffee"
+    assert store.total() == 12.0
+    # partial edit leaves other fields intact
+    store.edit(1, category="drinks")
+    assert store.list()[0].category == "drinks"
+    assert store.list()[0].description == "Big coffee"

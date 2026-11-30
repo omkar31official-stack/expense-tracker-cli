@@ -25,6 +25,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_del = sub.add_parser("delete", help="Delete an expense by its position")
     p_del.add_argument("index", type=int, help="1-based position from 'list'")
 
+    p_edit = sub.add_parser("edit", help="Edit an expense by its position")
+    p_edit.add_argument("index", type=int, help="1-based position from 'list'")
+    p_edit.add_argument("--amount", type=float, help="New amount")
+    p_edit.add_argument("--description", help="New description")
+    p_edit.add_argument("--category", help="New category")
+
     sub.add_parser("summary", help="Show total spent per month")
 
     sub.add_parser("categories", help="Show total spent per category")
@@ -73,6 +79,23 @@ def main(argv: list[str] | None = None) -> int:
             print(f"error: {exc}", file=sys.stderr)
             return 1
         print(f"Deleted: {removed.description} ({removed.amount:.2f})")
+        return 0
+
+    if args.command == "edit":
+        if args.amount is not None and args.amount <= 0:
+            print("error: amount must be positive", file=sys.stderr)
+            return 1
+        try:
+            updated = store.edit(
+                args.index,
+                amount=args.amount,
+                description=args.description,
+                category=args.category,
+            )
+        except IndexError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        print(f"Updated #{args.index}: {updated.description} ({updated.amount:.2f}) [{updated.category}]")
         return 0
 
     if args.command == "total":
