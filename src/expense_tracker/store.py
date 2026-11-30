@@ -98,6 +98,10 @@ class ExpenseStore:
         largest = max((e.amount for e in expenses), default=0.0)
         return {"count": count, "total": total, "average": average, "largest": largest}
 
+    def top(self, n: int) -> list[Expense]:
+        """Return the n largest expenses, biggest first."""
+        return sorted(self._load(), key=lambda e: e.amount, reverse=True)[:n]
+
     def by_category(self, category: str) -> list[Expense]:
         return [e for e in self._load() if e.category == category]
 

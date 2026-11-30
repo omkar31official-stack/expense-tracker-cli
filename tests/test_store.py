@@ -115,3 +115,13 @@ def test_stats(tmp_path):
     assert s["total"] == 60.0
     assert s["average"] == 20.0
     assert s["largest"] == 30.0
+
+
+def test_top(tmp_path):
+    store = ExpenseStore(tmp_path / "data.json")
+    store.add(Expense(amount=10.0, description="A"))
+    store.add(Expense(amount=30.0, description="C"))
+    store.add(Expense(amount=20.0, description="B"))
+    top = store.top(2)
+    assert [e.description for e in top] == ["C", "B"]
+    assert len(store.top(10)) == 3
