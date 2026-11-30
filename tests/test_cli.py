@@ -45,3 +45,13 @@ def test_list_sort_amount(monkeypatch, tmp_path, capsys):
     assert cli.main(["list", "--sort", "amount"]) == 0
     out = capsys.readouterr().out
     assert out.index("pricey") < out.index("cheap")
+
+
+def test_clear_requires_yes(monkeypatch, tmp_path, capsys):
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee"])
+    capsys.readouterr()
+    assert cli.main(["clear"]) == 1
+    assert "without --yes" in capsys.readouterr().err
+    assert cli.main(["clear", "--yes"]) == 0
+    assert "Cleared 1" in capsys.readouterr().out

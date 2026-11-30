@@ -134,3 +134,12 @@ def test_budget(tmp_path):
     store.set_budget("2026-03", 100.0)
     assert store.get_budget("2026-03") == 100.0
     assert store.month_total("2026-03") == 40.0
+
+
+def test_clear(tmp_path):
+    store = ExpenseStore(tmp_path / "data.json")
+    store.add(Expense(amount=10.0, description="A"))
+    store.add(Expense(amount=20.0, description="B"))
+    assert store.clear() == 2
+    assert store.list() == []
+    assert store.total() == 0

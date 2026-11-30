@@ -121,6 +121,12 @@ class ExpenseStore:
     def month_total(self, month: str) -> float:
         return round(sum(e.amount for e in self.in_month(month)), 2)
 
+    def clear(self) -> int:
+        """Delete all expenses. Returns the number removed."""
+        expenses = self._load()
+        self._save([])
+        return len(expenses)
+
     def by_category(self, category: str) -> list[Expense]:
         return [e for e in self._load() if e.category == category]
 
