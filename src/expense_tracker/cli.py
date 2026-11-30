@@ -35,6 +35,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("categories", help="Show total spent per category")
 
+    sub.add_parser("stats", help="Show count, total, average and largest expense")
+
     p_find = sub.add_parser("find", help="Find expenses by description text")
     p_find.add_argument("query", help="Text to search for")
 
@@ -132,6 +134,14 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         for e in matches:
             print(f"{e.created_at[:10]}  {e.amount:8.2f}  [{e.category}] {e.description}")
+        return 0
+
+    if args.command == "stats":
+        s = store.stats()
+        print(f"Count:   {s['count']}")
+        print(f"Total:   {s['total']:.2f}")
+        print(f"Average: {s['average']:.2f}")
+        print(f"Largest: {s['largest']:.2f}")
         return 0
 
     return 1

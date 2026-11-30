@@ -102,3 +102,16 @@ def test_edit(tmp_path):
     store.edit(1, category="drinks")
     assert store.list()[0].category == "drinks"
     assert store.list()[0].description == "Big coffee"
+
+
+def test_stats(tmp_path):
+    store = ExpenseStore(tmp_path / "data.json")
+    assert store.stats() == {"count": 0, "total": 0, "average": 0.0, "largest": 0.0}
+    store.add(Expense(amount=10.0, description="A"))
+    store.add(Expense(amount=20.0, description="B"))
+    store.add(Expense(amount=30.0, description="C"))
+    s = store.stats()
+    assert s["count"] == 3
+    assert s["total"] == 60.0
+    assert s["average"] == 20.0
+    assert s["largest"] == 30.0

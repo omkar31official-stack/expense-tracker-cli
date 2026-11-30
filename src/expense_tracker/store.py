@@ -89,6 +89,15 @@ class ExpenseStore:
     def total(self) -> float:
         return round(sum(e.amount for e in self._load()), 2)
 
+    def stats(self) -> dict[str, float | int]:
+        """Return count, total, average and largest expense."""
+        expenses = self._load()
+        count = len(expenses)
+        total = round(sum(e.amount for e in expenses), 2)
+        average = round(total / count, 2) if count else 0.0
+        largest = max((e.amount for e in expenses), default=0.0)
+        return {"count": count, "total": total, "average": average, "largest": largest}
+
     def by_category(self, category: str) -> list[Expense]:
         return [e for e in self._load() if e.category == category]
 
