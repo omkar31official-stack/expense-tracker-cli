@@ -125,3 +125,12 @@ def test_top(tmp_path):
     top = store.top(2)
     assert [e.description for e in top] == ["C", "B"]
     assert len(store.top(10)) == 3
+
+
+def test_budget(tmp_path):
+    store = ExpenseStore(tmp_path / "data.json")
+    store.add(Expense(amount=40.0, description="A", created_at="2026-03-10T10:00:00+00:00"))
+    assert store.get_budget("2026-03") is None
+    store.set_budget("2026-03", 100.0)
+    assert store.get_budget("2026-03") == 100.0
+    assert store.month_total("2026-03") == 40.0

@@ -102,6 +102,25 @@ class ExpenseStore:
         """Return the n largest expenses, biggest first."""
         return sorted(self._load(), key=lambda e: e.amount, reverse=True)[:n]
 
+    def _budget_path(self) -> Path:
+        return self.path.parent / "budget.json"
+
+    def _load_budgets(self) -> dict[str, float]:
+        if not self._budget_path().exists():
+            return {}
+        return json.loads(self._budget_path().read_text(encoding="utf-8"))
+
+    def set_budget(self, month: str, amount: float) -> None:
+        budgets = self._load_budgets()
+        budgets[month] = amount
+        self._budget_path().write_text(json.dumps(budgets, indent=2), encoding="utf-8")
+
+    def get_budget(self, month: str) -> float | None:
+        return self._load_budgets().get(month)
+
+    def month_total(self, month: str) -> float:
+        return round(sum(e.amount for e in self.in_month(month)), 2)
+
     def by_category(self, category: str) -> list[Expense]:
         return [e for e in self._load() if e.category == category]
 

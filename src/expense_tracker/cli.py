@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from datetime import datetime, timezone
 
 from .store import Expense, ExpenseStore
 
@@ -37,6 +38,10 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("categories", help="Show total spent per category")
 
     sub.add_parser("stats", help="Show count, total, average and largest expense")
+
+    p_budget = sub.add_parser("budget", help="Set or show a monthly budget")
+    p_budget.add_argument("amount", nargs="?", type=float, help="Budget amount to set")
+    p_budget.add_argument("--month", help="Month in YYYY-MM (default: current month)")
 
     p_top = sub.add_parser("top", help="Show the largest expenses")
     p_top.add_argument("-n", type=int, default=5, help="How many to show (default 5)")
@@ -153,6 +158,24 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "top":
         for e in store.top(args.n):
             print(f"{e.amount:8.2f}  [{e.category}] {e.description}")
+        return 0
+
+    if args.command == "budget":
+        month = args.month or datetime.now(timezone.utc).strftime("%Y-%m")
+        if args.amount is not None:
+            if args.amount <= 0:
+                print("error: budget must be positive", file=sys.stderr)
+                return 1
+            store.set_budget(month, args.amount)
+            print(f"Budget for {month} set to {args.amount:.2f}")
+            return 0
+        budget = store.get_budget(month)
+        spent = store.month_total(month)
+        if budget is None:
+            print(f"No budget set for {month}. Spent: {spent:.2f}")
+        else:
+            remaining = budget - spent
+            print(f"{month}: spent {spent:.2f} of {budget:.2f} -> {remaining:.2f} remaining")
         return 0
 
     return 1
