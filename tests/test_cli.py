@@ -65,3 +65,15 @@ def test_list_limit(monkeypatch, tmp_path, capsys):
     assert cli.main(["list", "-n", "2"]) == 0
     out = capsys.readouterr().out
     assert "item0" in out and "item1" in out and "item2" not in out
+
+
+def test_list_json(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee"])
+    capsys.readouterr()
+    assert cli.main(["list", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert isinstance(data, list) and len(data) == 1
+    assert data[0]["description"] == "Coffee"

@@ -23,6 +23,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_list.add_argument("--month", help="Only show this month (YYYY-MM)")
     p_list.add_argument("--sort", choices=["date", "amount"], default="date", help="Sort order (default: date)")
     p_list.add_argument("-n", "--limit", type=int, help="Only show the first N expenses")
+    p_list.add_argument("--json", action="store_true", help="Print as JSON")
     sub.add_parser("total", help="Show total spent")
 
     p_del = sub.add_parser("delete", help="Delete an expense by its position")
@@ -89,6 +90,11 @@ def main(argv: list[str] | None = None) -> int:
             expenses = expenses[: args.limit]
         if not expenses:
             print("No expenses yet.")
+            return 0
+        if args.json:
+            import json
+
+            print(json.dumps([e.to_dict() for e in expenses], indent=2))
             return 0
         for i, e in enumerate(expenses, start=1):
             print(f"{i}. {e.created_at[:10]}  {e.amount:8.2f}  [{e.category}] {e.description}")
