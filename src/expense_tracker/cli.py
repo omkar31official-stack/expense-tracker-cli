@@ -41,6 +41,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("stats", help="Show count, total, average and largest expense")
 
+    p_report = sub.add_parser("report", help="Show a monthly report with category breakdown")
+    p_report.add_argument("--month", help="Month in YYYY-MM (default: current month)")
+
     p_budget = sub.add_parser("budget", help="Set or show a monthly budget")
     p_budget.add_argument("amount", nargs="?", type=float, help="Budget amount to set")
     p_budget.add_argument("--month", help="Month in YYYY-MM (default: current month)")
@@ -178,6 +181,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "top":
         for e in store.top(args.n):
             print(f"{e.amount:8.2f}  [{e.category}] {e.description}")
+        return 0
+
+    if args.command == "report":
+        month = args.month or datetime.now(timezone.utc).strftime("%Y-%m")
+        r = store.report(month)
+        print(f"Report for {r['month']}: {r['count']} expense(s), total {r['total']:.2f}")
+        for category, total in r["categories"].items():
+            print(f"  {category:15} {total:8.2f}")
         return 0
 
     if args.command == "budget":

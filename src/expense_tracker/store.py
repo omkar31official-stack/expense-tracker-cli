@@ -127,6 +127,19 @@ class ExpenseStore:
         self._save([])
         return len(expenses)
 
+    def report(self, month: str) -> dict:
+        """Return a summary for a month: count, total and per-category totals."""
+        expenses = self.in_month(month)
+        totals: dict[str, float] = {}
+        for e in expenses:
+            totals[e.category] = round(totals.get(e.category, 0.0) + e.amount, 2)
+        return {
+            "month": month,
+            "count": len(expenses),
+            "total": round(sum(e.amount for e in expenses), 2),
+            "categories": dict(sorted(totals.items())),
+        }
+
     def by_category(self, category: str) -> list[Expense]:
         return [e for e in self._load() if e.category == category]
 

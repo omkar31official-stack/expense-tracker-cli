@@ -155,3 +155,14 @@ def test_import_csv_roundtrip(tmp_path):
     assert store.import_csv(out) == 2
     assert store.total() == 15.0
     assert store.by_category("food")[0].description == "Coffee"
+
+
+def test_report(tmp_path):
+    store = ExpenseStore(tmp_path / "data.json")
+    store.add(Expense(amount=10.0, description="A", category="food", created_at="2026-05-01T10:00:00+00:00"))
+    store.add(Expense(amount=5.0, description="B", category="travel", created_at="2026-05-02T10:00:00+00:00"))
+    store.add(Expense(amount=7.0, description="C", category="food", created_at="2026-06-01T10:00:00+00:00"))
+    r = store.report("2026-05")
+    assert r["count"] == 2
+    assert r["total"] == 15.0
+    assert r["categories"] == {"food": 10.0, "travel": 5.0}
