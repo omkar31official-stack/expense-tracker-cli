@@ -140,6 +140,13 @@ class ExpenseStore:
             "categories": dict(sorted(totals.items())),
         }
 
+    def duplicates(self) -> list[list[Expense]]:
+        """Return groups of expenses that share the same amount and description."""
+        groups: dict[tuple, list[Expense]] = {}
+        for e in self._load():
+            groups.setdefault((e.amount, e.description.lower()), []).append(e)
+        return [g for g in groups.values() if len(g) > 1]
+
     def by_category(self, category: str) -> list[Expense]:
         return [e for e in self._load() if e.category == category]
 

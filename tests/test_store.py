@@ -166,3 +166,13 @@ def test_report(tmp_path):
     assert r["count"] == 2
     assert r["total"] == 15.0
     assert r["categories"] == {"food": 10.0, "travel": 5.0}
+
+
+def test_duplicates(tmp_path):
+    store = ExpenseStore(tmp_path / "data.json")
+    store.add(Expense(amount=10.0, description="Coffee"))
+    store.add(Expense(amount=10.0, description="coffee"))
+    store.add(Expense(amount=5.0, description="Bus"))
+    groups = store.duplicates()
+    assert len(groups) == 1
+    assert len(groups[0]) == 2
