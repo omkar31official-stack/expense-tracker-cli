@@ -55,3 +55,13 @@ def test_clear_requires_yes(monkeypatch, tmp_path, capsys):
     assert "without --yes" in capsys.readouterr().err
     assert cli.main(["clear", "--yes"]) == 0
     assert "Cleared 1" in capsys.readouterr().out
+
+
+def test_list_limit(monkeypatch, tmp_path, capsys):
+    _use_tmp_store(monkeypatch, tmp_path)
+    for i in range(5):
+        cli.main(["add", str(i + 1), f"item{i}"])
+    capsys.readouterr()
+    assert cli.main(["list", "-n", "2"]) == 0
+    out = capsys.readouterr().out
+    assert "item0" in out and "item1" in out and "item2" not in out
