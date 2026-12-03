@@ -24,7 +24,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_list.add_argument("--sort", choices=["date", "amount"], default="date", help="Sort order (default: date)")
     p_list.add_argument("-n", "--limit", type=int, help="Only show the first N expenses")
     p_list.add_argument("--json", action="store_true", help="Print as JSON")
-    sub.add_parser("total", help="Show total spent")
+    p_total = sub.add_parser("total", help="Show total spent")
+    p_total.add_argument("--month", help="Only this month (YYYY-MM)")
+    p_total.add_argument("--category", help="Only this category")
 
     p_del = sub.add_parser("delete", help="Delete an expense by its position")
     p_del.add_argument("index", type=int, help="1-based position from 'list'")
@@ -132,7 +134,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "total":
-        print(f"Total: {store.total():.2f}")
+        expenses = store.list()
+        if args.month:
+            expenses = [e for e in expenses if e.created_at[:7] == args.month]
+        if args.category:
+            expenses = [e for e in expenses if e.category == args.category]
+        print(f"Total: {round(sum(e.amount for e in expenses), 2):.2f}")
         return 0
 
     if args.command == "summary":

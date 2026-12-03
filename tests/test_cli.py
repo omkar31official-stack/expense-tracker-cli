@@ -77,3 +77,14 @@ def test_list_json(monkeypatch, tmp_path, capsys):
     data = json.loads(capsys.readouterr().out)
     assert isinstance(data, list) and len(data) == 1
     assert data[0]["description"] == "Coffee"
+
+
+def test_total_filters(monkeypatch, tmp_path, capsys):
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee", "--category", "food"])
+    cli.main(["add", "5", "Bus", "--category", "travel"])
+    capsys.readouterr()
+    assert cli.main(["total", "--category", "food"]) == 0
+    assert "Total: 10.00" in capsys.readouterr().out
+    assert cli.main(["total"]) == 0
+    assert "Total: 15.00" in capsys.readouterr().out
