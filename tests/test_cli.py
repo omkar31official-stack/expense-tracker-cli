@@ -100,3 +100,12 @@ def test_report_json(monkeypatch, tmp_path, capsys):
     data = json.loads(capsys.readouterr().out)
     assert "month" in data and "total" in data and "categories" in data
     assert data["total"] == 10.0
+
+
+def test_version_flag(capsys):
+    import pytest
+
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["--version"])
+    assert exc.value.code == 0
+    assert "expense" in capsys.readouterr().out

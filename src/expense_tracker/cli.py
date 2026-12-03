@@ -6,11 +6,13 @@ import argparse
 import sys
 from datetime import datetime, timezone
 
+from . import __version__
 from .store import Expense, ExpenseStore
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="expense", description="Track personal expenses.")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_add = sub.add_parser("add", help="Add an expense")
