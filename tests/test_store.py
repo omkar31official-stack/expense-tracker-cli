@@ -176,3 +176,13 @@ def test_duplicates(tmp_path):
     groups = store.duplicates()
     assert len(groups) == 1
     assert len(groups[0]) == 2
+
+
+def test_delete_category(tmp_path):
+    store = ExpenseStore(tmp_path / "data.json")
+    store.add(Expense(amount=10.0, description="Coffee", category="food"))
+    store.add(Expense(amount=5.0, description="Bus", category="travel"))
+    store.add(Expense(amount=3.0, description="Tea", category="food"))
+    assert store.delete_category("food") == 2
+    remaining = store.list()
+    assert len(remaining) == 1 and remaining[0].category == "travel"

@@ -31,7 +31,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_total.add_argument("--category", help="Only this category")
 
     p_del = sub.add_parser("delete", help="Delete an expense by its position")
-    p_del.add_argument("index", type=int, help="1-based position from 'list'")
+    p_del.add_argument("index", type=int, nargs="?", help="1-based position from 'list'")
+    p_del.add_argument("--category", help="Delete every expense in this category")
 
     p_edit = sub.add_parser("edit", help="Edit an expense by its position")
     p_edit.add_argument("index", type=int, help="1-based position from 'list'")
@@ -111,6 +112,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "delete":
+        if args.category:
+            removed = store.delete_category(args.category)
+            print(f"Deleted {removed} expense(s) in category '{args.category}'")
+            return 0
+        if args.index is None:
+            print("error: provide an index or --category", file=sys.stderr)
+            return 1
         try:
             removed = store.delete(args.index)
         except IndexError as exc:
