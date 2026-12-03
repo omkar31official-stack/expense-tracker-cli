@@ -45,6 +45,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_report = sub.add_parser("report", help="Show a monthly report with category breakdown")
     p_report.add_argument("--month", help="Month in YYYY-MM (default: current month)")
+    p_report.add_argument("--json", action="store_true", help="Print as JSON")
 
     sub.add_parser("duplicates", help="List expenses that look duplicated")
 
@@ -195,6 +196,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "report":
         month = args.month or datetime.now(timezone.utc).strftime("%Y-%m")
         r = store.report(month)
+        if args.json:
+            import json
+
+            print(json.dumps(r, indent=2))
+            return 0
         print(f"Report for {r['month']}: {r['count']} expense(s), total {r['total']:.2f}")
         for category, total in r["categories"].items():
             print(f"  {category:15} {total:8.2f}")

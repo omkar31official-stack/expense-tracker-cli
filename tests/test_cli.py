@@ -88,3 +88,15 @@ def test_total_filters(monkeypatch, tmp_path, capsys):
     assert "Total: 10.00" in capsys.readouterr().out
     assert cli.main(["total"]) == 0
     assert "Total: 15.00" in capsys.readouterr().out
+
+
+def test_report_json(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee", "--category", "food"])
+    capsys.readouterr()
+    assert cli.main(["report", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert "month" in data and "total" in data and "categories" in data
+    assert data["total"] == 10.0
