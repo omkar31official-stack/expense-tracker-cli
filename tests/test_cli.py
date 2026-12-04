@@ -129,3 +129,15 @@ def test_summary_month(monkeypatch, tmp_path, capsys):
     # current month only; filter to a month with no expenses
     assert cli.main(["summary", "--month", "1999-01"]) == 0
     assert "No expenses yet." in capsys.readouterr().out
+
+
+def test_stats_json(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "A"])
+    cli.main(["add", "20", "B"])
+    capsys.readouterr()
+    assert cli.main(["stats", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["count"] == 2 and data["total"] == 30.0 and data["largest"] == 20.0

@@ -45,7 +45,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("categories", help="Show total spent per category")
 
-    sub.add_parser("stats", help="Show count, total, average and largest expense")
+    p_stats = sub.add_parser("stats", help="Show count, total, average and largest expense")
+    p_stats.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_report = sub.add_parser("report", help="Show a monthly report with category breakdown")
     p_report.add_argument("--month", help="Month in YYYY-MM (default: current month)")
@@ -202,6 +203,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "stats":
         s = store.stats()
+        if args.json:
+            import json
+
+            print(json.dumps(s, indent=2))
+            return 0
         print(f"Count:   {s['count']}")
         print(f"Total:   {s['total']:.2f}")
         print(f"Average: {s['average']:.2f}")
