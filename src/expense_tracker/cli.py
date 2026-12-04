@@ -40,7 +40,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_edit.add_argument("--description", help="New description")
     p_edit.add_argument("--category", help="New category")
 
-    sub.add_parser("summary", help="Show total spent per month")
+    p_summary = sub.add_parser("summary", help="Show total spent per month")
+    p_summary.add_argument("--month", help="Only this month (YYYY-MM)")
 
     sub.add_parser("categories", help="Show total spent per category")
 
@@ -157,6 +158,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "summary":
         summary = store.monthly_summary()
+        if args.month:
+            summary = {m: t for m, t in summary.items() if m == args.month}
         if not summary:
             print("No expenses yet.")
             return 0

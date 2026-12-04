@@ -120,3 +120,12 @@ def test_export_filters(monkeypatch, tmp_path, capsys):
     assert cli.main(["export", str(out), "--category", "food"]) == 0
     text = out.read_text()
     assert "Coffee" in text and "Bus" not in text
+
+
+def test_summary_month(monkeypatch, tmp_path, capsys):
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "A"])
+    capsys.readouterr()
+    # current month only; filter to a month with no expenses
+    assert cli.main(["summary", "--month", "1999-01"]) == 0
+    assert "No expenses yet." in capsys.readouterr().out
