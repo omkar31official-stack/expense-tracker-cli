@@ -178,11 +178,12 @@ class ExpenseStore:
             totals[month] = round(totals.get(month, 0.0) + e.amount, 2)
         return dict(sorted(totals.items()))
 
-    def export_csv(self, path: Path | str) -> int:
-        """Write all expenses to a CSV file. Returns the number of rows."""
+    def export_csv(self, path: Path | str, expenses: list[Expense] | None = None) -> int:
+        """Write expenses to a CSV file. Returns the number of rows."""
         import csv
 
-        expenses = self._load()
+        if expenses is None:
+            expenses = self._load()
         with open(path, "w", newline="", encoding="utf-8") as fh:
             writer = csv.writer(fh)
             writer.writerow(["created_at", "amount", "category", "description"])

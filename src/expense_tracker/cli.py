@@ -65,8 +65,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_find = sub.add_parser("find", help="Find expenses by description text")
     p_find.add_argument("query", help="Text to search for")
 
-    p_export = sub.add_parser("export", help="Export all expenses to a CSV file")
+    p_export = sub.add_parser("export", help="Export expenses to a CSV file")
     p_export.add_argument("path", help="Destination CSV path")
+    p_export.add_argument("--month", help="Only this month (YYYY-MM)")
+    p_export.add_argument("--category", help="Only this category")
 
     p_import = sub.add_parser("import", help="Import expenses from a CSV file")
     p_import.add_argument("path", help="Source CSV path")
@@ -163,7 +165,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "export":
-        count = store.export_csv(args.path)
+        expenses = store.list()
+        if args.month:
+            expenses = [e for e in expenses if e.created_at[:7] == args.month]
+        if args.category:
+            expenses = [e for e in expenses if e.category == args.category]
+        count = store.export_csv(args.path, expenses)
         print(f"Exported {count} expense(s) to {args.path}")
         return 0
 

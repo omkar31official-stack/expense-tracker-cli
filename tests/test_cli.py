@@ -109,3 +109,14 @@ def test_version_flag(capsys):
         cli.main(["--version"])
     assert exc.value.code == 0
     assert "expense" in capsys.readouterr().out
+
+
+def test_export_filters(monkeypatch, tmp_path, capsys):
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee", "--category", "food"])
+    cli.main(["add", "5", "Bus", "--category", "travel"])
+    capsys.readouterr()
+    out = tmp_path / "food.csv"
+    assert cli.main(["export", str(out), "--category", "food"]) == 0
+    text = out.read_text()
+    assert "Coffee" in text and "Bus" not in text
