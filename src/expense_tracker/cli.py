@@ -25,6 +25,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_list.add_argument("--month", help="Only show this month (YYYY-MM)")
     p_list.add_argument("--sort", choices=["date", "amount"], default="date", help="Sort order (default: date)")
     p_list.add_argument("-n", "--limit", type=int, help="Only show the first N expenses")
+    p_list.add_argument("--reverse", action="store_true", help="Reverse the order")
     p_list.add_argument("--json", action="store_true", help="Print as JSON")
     p_total = sub.add_parser("total", help="Show total spent")
     p_total.add_argument("--month", help="Only this month (YYYY-MM)")
@@ -104,6 +105,8 @@ def main(argv: list[str] | None = None) -> int:
             expenses = [e for e in expenses if e.created_at[:7] == args.month]
         if args.sort == "amount":
             expenses = sorted(expenses, key=lambda e: e.amount, reverse=True)
+        if args.reverse:
+            expenses = list(reversed(expenses))
         if args.limit is not None:
             expenses = expenses[: args.limit]
         if not expenses:

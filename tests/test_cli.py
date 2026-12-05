@@ -177,3 +177,13 @@ def test_duplicates_json(monkeypatch, tmp_path, capsys):
     assert cli.main(["duplicates", "--json"]) == 0
     data = json.loads(capsys.readouterr().out)
     assert len(data) == 1 and len(data[0]) == 2
+
+
+def test_list_reverse(monkeypatch, tmp_path, capsys):
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "1", "first"])
+    cli.main(["add", "2", "second"])
+    capsys.readouterr()
+    assert cli.main(["list", "--reverse"]) == 0
+    out = capsys.readouterr().out
+    assert out.index("second") < out.index("first")
