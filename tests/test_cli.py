@@ -153,3 +153,15 @@ def test_categories_json(monkeypatch, tmp_path, capsys):
     assert cli.main(["categories", "--json"]) == 0
     data = json.loads(capsys.readouterr().out)
     assert data == {"food": 10.0, "travel": 5.0}
+
+
+def test_top_json(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "5", "cheap"])
+    cli.main(["add", "50", "pricey"])
+    capsys.readouterr()
+    assert cli.main(["top", "--json", "-n", "1"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert len(data) == 1 and data[0]["description"] == "pricey"

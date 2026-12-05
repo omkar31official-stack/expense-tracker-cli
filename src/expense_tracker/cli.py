@@ -64,6 +64,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_top = sub.add_parser("top", help="Show the largest expenses")
     p_top.add_argument("-n", type=int, default=5, help="How many to show (default 5)")
+    p_top.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_find = sub.add_parser("find", help="Find expenses by description text")
     p_find.add_argument("query", help="Text to search for")
@@ -221,7 +222,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "top":
-        for e in store.top(args.n):
+        items = store.top(args.n)
+        if args.json:
+            import json
+
+            print(json.dumps([e.to_dict() for e in items], indent=2))
+            return 0
+        for e in items:
             print(f"{e.amount:8.2f}  [{e.category}] {e.description}")
         return 0
 
