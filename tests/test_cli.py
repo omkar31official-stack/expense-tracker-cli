@@ -165,3 +165,15 @@ def test_top_json(monkeypatch, tmp_path, capsys):
     assert cli.main(["top", "--json", "-n", "1"]) == 0
     data = json.loads(capsys.readouterr().out)
     assert len(data) == 1 and data[0]["description"] == "pricey"
+
+
+def test_duplicates_json(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee"])
+    cli.main(["add", "10", "coffee"])
+    capsys.readouterr()
+    assert cli.main(["duplicates", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert len(data) == 1 and len(data[0]) == 2

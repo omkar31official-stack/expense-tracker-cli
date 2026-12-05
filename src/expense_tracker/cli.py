@@ -53,7 +53,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_report.add_argument("--month", help="Month in YYYY-MM (default: current month)")
     p_report.add_argument("--json", action="store_true", help="Print as JSON")
 
-    sub.add_parser("duplicates", help="List expenses that look duplicated")
+    p_dups = sub.add_parser("duplicates", help="List expenses that look duplicated")
+    p_dups.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_budget = sub.add_parser("budget", help="Set or show a monthly budget")
     p_budget.add_argument("amount", nargs="?", type=float, help="Budget amount to set")
@@ -249,6 +250,11 @@ def main(argv: list[str] | None = None) -> int:
         groups = store.duplicates()
         if not groups:
             print("No duplicates found.")
+            return 0
+        if args.json:
+            import json
+
+            print(json.dumps([[e.to_dict() for e in g] for g in groups], indent=2))
             return 0
         for group in groups:
             print(f"{group[0].amount:8.2f}  {group[0].description}  (x{len(group)})")
