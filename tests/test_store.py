@@ -186,3 +186,11 @@ def test_delete_category(tmp_path):
     assert store.delete_category("food") == 2
     remaining = store.list()
     assert len(remaining) == 1 and remaining[0].category == "travel"
+
+
+def test_daily_totals(tmp_path):
+    store = ExpenseStore(tmp_path / "data.json")
+    store.add(Expense(amount=10.0, description="A", created_at="2026-07-01T10:00:00+00:00"))
+    store.add(Expense(amount=5.0, description="B", created_at="2026-07-01T12:00:00+00:00"))
+    store.add(Expense(amount=7.0, description="C", created_at="2026-07-02T10:00:00+00:00"))
+    assert store.daily_totals("2026-07") == {"2026-07-01": 15.0, "2026-07-02": 7.0}

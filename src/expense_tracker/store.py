@@ -148,6 +148,14 @@ class ExpenseStore:
             "categories": dict(sorted(totals.items())),
         }
 
+    def daily_totals(self, month: str) -> dict[str, float]:
+        """Return total spent per day (YYYY-MM-DD) for the given month."""
+        totals: dict[str, float] = {}
+        for e in self.in_month(month):
+            day = e.created_at[:10]
+            totals[day] = round(totals.get(day, 0.0) + e.amount, 2)
+        return dict(sorted(totals.items()))
+
     def duplicates(self) -> list[list[Expense]]:
         """Return groups of expenses that share the same amount and description."""
         groups: dict[tuple, list[Expense]] = {}

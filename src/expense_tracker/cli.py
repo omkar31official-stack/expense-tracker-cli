@@ -54,6 +54,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_report.add_argument("--month", help="Month in YYYY-MM (default: current month)")
     p_report.add_argument("--json", action="store_true", help="Print as JSON")
 
+    p_daily = sub.add_parser("daily", help="Show total spent per day for a month")
+    p_daily.add_argument("--month", help="Month in YYYY-MM (default: current month)")
+    p_daily.add_argument("--json", action="store_true", help="Print as JSON")
+
     p_dups = sub.add_parser("duplicates", help="List expenses that look duplicated")
     p_dups.add_argument("--json", action="store_true", help="Print as JSON")
 
@@ -247,6 +251,21 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Report for {r['month']}: {r['count']} expense(s), total {r['total']:.2f}")
         for category, total in r["categories"].items():
             print(f"  {category:15} {total:8.2f}")
+        return 0
+
+    if args.command == "daily":
+        month = args.month or datetime.now(timezone.utc).strftime("%Y-%m")
+        totals = store.daily_totals(month)
+        if not totals:
+            print("No expenses yet.")
+            return 0
+        if args.json:
+            import json
+
+            print(json.dumps(totals, indent=2))
+            return 0
+        for day, total in totals.items():
+            print(f"{day}  {total:8.2f}")
         return 0
 
     if args.command == "duplicates":
