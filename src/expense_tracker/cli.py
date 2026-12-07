@@ -19,6 +19,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_add.add_argument("amount", type=float, help="Amount spent")
     p_add.add_argument("description", help="What it was for")
     p_add.add_argument("--category", default="uncategorized", help="Category")
+    p_add.add_argument("--date", help="Date of the expense (YYYY-MM-DD); defaults to today")
 
     p_list = sub.add_parser("list", help="List all expenses")
     p_list.add_argument("--category", help="Only show this category")
@@ -97,7 +98,15 @@ def main(argv: list[str] | None = None) -> int:
         if not args.description.strip():
             print("error: description must not be empty", file=sys.stderr)
             return 1
-        store.add(Expense(amount=args.amount, description=args.description.strip(), category=args.category))
+        kwargs: dict = {}
+        if args.date:
+            try:
+                parsed_date = datetime.strptime(args.date, "%Y-%m-%d").date().isoformat()
+            except ValueError:
+                print("error: date must be YYYY-MM-DD", file=sys.stderr)
+                return 1
+            kwargs["created_at"] = f"{parsed_date}T00:00:00+00:00"
+        store.add(Expense(amount=args.amount, description=args.description.strip(), category=args.category, **kwargs))
         print(f"Added: {args.description} ({args.amount:.2f})")
         return 0
 

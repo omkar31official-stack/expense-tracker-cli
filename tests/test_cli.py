@@ -187,3 +187,12 @@ def test_list_reverse(monkeypatch, tmp_path, capsys):
     assert cli.main(["list", "--reverse"]) == 0
     out = capsys.readouterr().out
     assert out.index("second") < out.index("first")
+
+def test_add_with_date(monkeypatch, tmp_path, capsys):
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    assert cli.main(["add", "10", "Backdated", "--date", "2026-01-15"]) == 0
+    capsys.readouterr()
+    expenses = store.list()
+    assert len(expenses) == 1 and expenses[0].created_at[:10] == "2026-01-15"
+    assert cli.main(["add", "10", "Bad", "--date", "15-01-2026"]) == 1
+    assert "YYYY-MM-DD" in capsys.readouterr().err
