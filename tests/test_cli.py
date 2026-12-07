@@ -207,3 +207,14 @@ def test_list_amount_range(monkeypatch, tmp_path, capsys):
     assert cli.main(["list", "--min-amount", "10", "--max-amount", "100"]) == 0
     out = capsys.readouterr().out
     assert "mid" in out and "cheap" not in out and "pricey" not in out
+
+
+def test_summary_json(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "A", "--date", "2026-02-01"])
+    capsys.readouterr()
+    assert cli.main(["summary", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data == {"2026-02": 10.0}
