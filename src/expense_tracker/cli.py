@@ -78,6 +78,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_find = sub.add_parser("find", help="Find expenses by description text")
     p_find.add_argument("query", help="Text to search for")
+    p_find.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_export = sub.add_parser("export", help="Export expenses to a CSV file")
     p_export.add_argument("path", help="Destination CSV path")
@@ -232,6 +233,11 @@ def main(argv: list[str] | None = None) -> int:
         matches = store.find(args.query)
         if not matches:
             print("No matching expenses.")
+            return 0
+        if args.json:
+            import json
+
+            print(json.dumps([e.to_dict() for e in matches], indent=2))
             return 0
         for e in matches:
             print(f"{e.created_at[:10]}  {e.amount:8.2f}  [{e.category}] {e.description}")

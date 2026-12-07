@@ -218,3 +218,15 @@ def test_summary_json(monkeypatch, tmp_path, capsys):
     assert cli.main(["summary", "--json"]) == 0
     data = json.loads(capsys.readouterr().out)
     assert data == {"2026-02": 10.0}
+
+
+def test_find_json(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee"])
+    cli.main(["add", "5", "Bus"])
+    capsys.readouterr()
+    assert cli.main(["find", "COFFEE", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert len(data) == 1 and data[0]["description"] == "Coffee"
