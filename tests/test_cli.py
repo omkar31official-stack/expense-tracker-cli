@@ -196,3 +196,14 @@ def test_add_with_date(monkeypatch, tmp_path, capsys):
     assert len(expenses) == 1 and expenses[0].created_at[:10] == "2026-01-15"
     assert cli.main(["add", "10", "Bad", "--date", "15-01-2026"]) == 1
     assert "YYYY-MM-DD" in capsys.readouterr().err
+
+
+def test_list_amount_range(monkeypatch, tmp_path, capsys):
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "5", "cheap"])
+    cli.main(["add", "50", "mid"])
+    cli.main(["add", "500", "pricey"])
+    capsys.readouterr()
+    assert cli.main(["list", "--min-amount", "10", "--max-amount", "100"]) == 0
+    out = capsys.readouterr().out
+    assert "mid" in out and "cheap" not in out and "pricey" not in out
