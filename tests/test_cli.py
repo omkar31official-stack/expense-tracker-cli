@@ -266,3 +266,16 @@ def test_categories_month_filter(monkeypatch, tmp_path, capsys):
     capsys.readouterr()
     assert cli.main(["categories", "--month", "2026-01", "--json"]) == 0
     assert json.loads(capsys.readouterr().out) == {"food": 10.0, "travel": 7.0}
+
+
+def test_top_month_filter(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Jan", "--date", "2026-01-05"])
+    cli.main(["add", "90", "Feb big", "--date", "2026-02-05"])
+    cli.main(["add", "50", "Jan big", "--date", "2026-01-25"])
+    capsys.readouterr()
+    assert cli.main(["top", "-n", "1", "--month", "2026-01", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert len(data) == 1 and data[0]["description"] == "Jan big"
