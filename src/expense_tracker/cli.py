@@ -53,6 +53,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_categories.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_stats = sub.add_parser("stats", help="Show count, total, average and largest expense")
+    p_stats.add_argument("--month", help="Only this month (YYYY-MM)")
     p_stats.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_report = sub.add_parser("report", help="Show a monthly report with category breakdown")
@@ -251,7 +252,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "stats":
-        s = store.stats()
+        s = store.stats(args.month)
         if args.json:
             import json
 
