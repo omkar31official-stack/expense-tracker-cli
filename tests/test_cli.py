@@ -230,3 +230,14 @@ def test_find_json(monkeypatch, tmp_path, capsys):
     assert cli.main(["find", "COFFEE", "--json"]) == 0
     data = json.loads(capsys.readouterr().out)
     assert len(data) == 1 and data[0]["description"] == "Coffee"
+
+
+def test_total_json_with_month(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Jan", "--date", "2026-01-05"])
+    cli.main(["add", "5", "Feb", "--date", "2026-02-05"])
+    capsys.readouterr()
+    assert cli.main(["total", "--month", "2026-01", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"total": 10.0}
