@@ -292,3 +292,20 @@ def test_find_filters_category_and_month(monkeypatch, tmp_path, capsys):
     assert cli.main(["find", "coffee", "--category", "food", "--month", "2026-01", "--json"]) == 0
     data = json.loads(capsys.readouterr().out)
     assert len(data) == 1 and data[0]["amount"] == 10.0
+
+
+def test_budget_json_set_and_show(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    assert cli.main(["budget", "100", "--month", "2026-03", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"month": "2026-03", "budget": 100.0}
+    cli.main(["add", "40", "Lunch", "--date", "2026-03-05"])
+    capsys.readouterr()
+    assert cli.main(["budget", "--month", "2026-03", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "month": "2026-03",
+        "budget": 100.0,
+        "spent": 40.0,
+        "remaining": 60.0,
+    }
