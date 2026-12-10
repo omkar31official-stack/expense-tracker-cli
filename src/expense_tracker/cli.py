@@ -82,6 +82,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_find = sub.add_parser("find", help="Find expenses by description text")
     p_find.add_argument("query", help="Text to search for")
+    p_find.add_argument("--category", help="Only this category")
+    p_find.add_argument("--month", help="Only this month (YYYY-MM)")
     p_find.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_export = sub.add_parser("export", help="Export expenses to a CSV file")
@@ -241,6 +243,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "find":
         matches = store.find(args.query)
+        if args.category:
+            matches = [e for e in matches if e.category == args.category]
+        if args.month:
+            matches = [e for e in matches if e.created_at[:7] == args.month]
         if not matches:
             print("No matching expenses.")
             return 0
