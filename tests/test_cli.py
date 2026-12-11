@@ -357,3 +357,14 @@ def test_top_category_filter(monkeypatch, tmp_path, capsys):
     assert cli.main(["top", "-n", "1", "--category", "food", "--json"]) == 0
     data = json.loads(capsys.readouterr().out)
     assert len(data) == 1 and data[0]["description"] == "Dinner"
+
+
+def test_summary_year_filter(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    for day in ("2025-12-05", "2026-01-05", "2026-02-05"):
+        cli.main(["add", "10", "Item", "--date", day])
+    capsys.readouterr()
+    assert cli.main(["summary", "--year", "2026", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"2026-01": 10.0, "2026-02": 10.0}

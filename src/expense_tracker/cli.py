@@ -53,6 +53,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_summary = sub.add_parser("summary", help="Show total spent per month")
     p_summary.add_argument("--month", help="Only this month (YYYY-MM)")
+    p_summary.add_argument("--year", type=int, help="Only this year (YYYY)")
     p_summary.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_categories = sub.add_parser("categories", help="Show total spent per category")
@@ -219,6 +220,9 @@ def main(argv: list[str] | None = None) -> int:
         summary = store.monthly_summary()
         if args.month:
             summary = {m: t for m, t in summary.items() if m == args.month}
+        if args.year:
+            prefix = f"{args.year:04d}-"
+            summary = {m: t for m, t in summary.items() if m.startswith(prefix)}
         if not summary:
             print("No expenses yet.")
             return 0
