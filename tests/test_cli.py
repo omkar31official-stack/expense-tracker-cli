@@ -319,3 +319,15 @@ def test_edit_date_moves_expense_between_months(monkeypatch, tmp_path, capsys):
     assert store.list()[0].created_at[:10] == "2026-02-10"
     assert cli.main(["edit", "1", "--date", "10-02-2026"]) == 1
     assert "YYYY-MM-DD" in capsys.readouterr().err
+
+
+def test_list_sort_description(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    for description in ("Zebra", "apple", "Mango"):
+        cli.main(["add", "1", description])
+    capsys.readouterr()
+    assert cli.main(["list", "--sort", "description", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert [e["description"] for e in data] == ["apple", "Mango", "Zebra"]

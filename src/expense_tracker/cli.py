@@ -24,7 +24,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_list = sub.add_parser("list", help="List all expenses")
     p_list.add_argument("--category", help="Only show this category")
     p_list.add_argument("--month", help="Only show this month (YYYY-MM)")
-    p_list.add_argument("--sort", choices=["date", "amount"], default="date", help="Sort order (default: date)")
+    p_list.add_argument(
+        "--sort",
+        choices=["date", "amount", "description"],
+        default="date",
+        help="Sort order (default: date)",
+    )
     p_list.add_argument("-n", "--limit", type=int, help="Only show the first N expenses")
     p_list.add_argument("--reverse", action="store_true", help="Reverse the order")
     p_list.add_argument("--min-amount", type=float, help="Only show amounts >= this")
@@ -134,6 +139,8 @@ def main(argv: list[str] | None = None) -> int:
             expenses = [e for e in expenses if e.amount <= args.max_amount]
         if args.sort == "amount":
             expenses = sorted(expenses, key=lambda e: e.amount, reverse=True)
+        elif args.sort == "description":
+            expenses = sorted(expenses, key=lambda e: e.description.lower())
         if args.reverse:
             expenses = list(reversed(expenses))
         if args.limit is not None:
