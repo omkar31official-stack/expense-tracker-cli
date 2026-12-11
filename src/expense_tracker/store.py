@@ -71,7 +71,15 @@ class ExpenseStore:
         self._save(expenses)
         return removed
 
-    def edit(self, index: int, *, amount: float | None = None, description: str | None = None, category: str | None = None) -> Expense:
+    def edit(
+        self,
+        index: int,
+        *,
+        amount: float | None = None,
+        description: str | None = None,
+        category: str | None = None,
+        date: str | None = None,
+    ) -> Expense:
         """Update fields of the expense at the given 1-based index."""
         expenses = self._load()
         if index < 1 or index > len(expenses):
@@ -83,6 +91,8 @@ class ExpenseStore:
             expense.description = description
         if category is not None:
             expense.category = category
+        if date is not None:
+            expense.created_at = f"{date}T00:00:00+00:00"
         self._save(expenses)
         return expense
 

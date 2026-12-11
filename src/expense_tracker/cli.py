@@ -44,6 +44,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_edit.add_argument("--amount", type=float, help="New amount")
     p_edit.add_argument("--description", help="New description")
     p_edit.add_argument("--category", help="New category")
+    p_edit.add_argument("--date", help="New date (YYYY-MM-DD)")
 
     p_summary = sub.add_parser("summary", help="Show total spent per month")
     p_summary.add_argument("--month", help="Only this month (YYYY-MM)")
@@ -169,12 +170,20 @@ def main(argv: list[str] | None = None) -> int:
         if args.amount is not None and args.amount <= 0:
             print("error: amount must be positive", file=sys.stderr)
             return 1
+        new_date: str | None = None
+        if args.date:
+            try:
+                new_date = datetime.strptime(args.date, "%Y-%m-%d").date().isoformat()
+            except ValueError:
+                print("error: date must be YYYY-MM-DD", file=sys.stderr)
+                return 1
         try:
             updated = store.edit(
                 args.index,
                 amount=args.amount,
                 description=args.description,
                 category=args.category,
+                date=new_date,
             )
         except IndexError as exc:
             print(f"error: {exc}", file=sys.stderr)

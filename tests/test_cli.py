@@ -309,3 +309,13 @@ def test_budget_json_set_and_show(monkeypatch, tmp_path, capsys):
         "spent": 40.0,
         "remaining": 60.0,
     }
+
+
+def test_edit_date_moves_expense_between_months(monkeypatch, tmp_path, capsys):
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee", "--date", "2026-01-05"])
+    capsys.readouterr()
+    assert cli.main(["edit", "1", "--date", "2026-02-10"]) == 0
+    assert store.list()[0].created_at[:10] == "2026-02-10"
+    assert cli.main(["edit", "1", "--date", "10-02-2026"]) == 1
+    assert "YYYY-MM-DD" in capsys.readouterr().err
