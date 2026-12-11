@@ -58,6 +58,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_categories = sub.add_parser("categories", help="Show total spent per category")
     p_categories.add_argument("--month", help="Only this month (YYYY-MM)")
+    p_categories.add_argument(
+        "--sort",
+        choices=["name", "total"],
+        default="name",
+        help="Sort by category name or total spent (default: name)",
+    )
     p_categories.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_stats = sub.add_parser("stats", help="Show count, total, average and largest expense")
@@ -252,6 +258,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "categories":
         totals = store.category_totals(args.month)
+        if args.sort == "total":
+            totals = dict(sorted(totals.items(), key=lambda item: (-item[1], item[0])))
         if not totals:
             print("No expenses yet.")
             return 0
