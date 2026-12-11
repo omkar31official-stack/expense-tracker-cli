@@ -344,3 +344,16 @@ def test_duplicates_month_filter(monkeypatch, tmp_path, capsys):
     groups = json.loads(capsys.readouterr().out)
     assert len(groups) == 1 and len(groups[0]) == 2
     assert {e["created_at"][:7] for e in groups[0]} == {"2026-01"}
+
+
+def test_top_category_filter(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "50", "Dinner", "--category", "food"])
+    cli.main(["add", "200", "Flight", "--category", "travel"])
+    cli.main(["add", "30", "Lunch", "--category", "food"])
+    capsys.readouterr()
+    assert cli.main(["top", "-n", "1", "--category", "food", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert len(data) == 1 and data[0]["description"] == "Dinner"

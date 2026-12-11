@@ -108,9 +108,11 @@ class ExpenseStore:
         largest = max((e.amount for e in expenses), default=0.0)
         return {"count": count, "total": total, "average": average, "largest": largest}
 
-    def top(self, n: int, month: str | None = None) -> list[Expense]:
-        """Return the n largest expenses, biggest first, optionally for one month."""
+    def top(self, n: int, month: str | None = None, category: str | None = None) -> list[Expense]:
+        """Return the n largest expenses, biggest first, optionally filtered."""
         expenses = self.in_month(month) if month else self._load()
+        if category:
+            expenses = [e for e in expenses if e.category == category]
         return sorted(expenses, key=lambda e: e.amount, reverse=True)[:n]
 
     def _budget_path(self) -> Path:
