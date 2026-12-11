@@ -214,21 +214,21 @@ class ExpenseStore:
                 writer.writerow([e.created_at, e.amount, e.category, e.description])
         return len(expenses)
 
-    def import_csv(self, path: Path | str) -> int:
-        """Import expenses from a CSV file. Returns the number imported."""
+    def import_csv(self, path: Path | str, dry_run: bool = False) -> int:
+        """Import expenses from a CSV file. Returns the number of rows read."""
         import csv
 
         added = 0
         with open(path, newline="", encoding="utf-8") as fh:
             reader = csv.DictReader(fh)
             for row in reader:
-                self.add(
-                    Expense(
-                        amount=float(row["amount"]),
-                        description=row["description"],
-                        category=row.get("category") or "uncategorized",
-                        created_at=row.get("created_at") or "",
-                    )
+                expense = Expense(
+                    amount=float(row["amount"]),
+                    description=row["description"],
+                    category=row.get("category") or "uncategorized",
+                    created_at=row.get("created_at") or "",
                 )
+                if not dry_run:
+                    self.add(expense)
                 added += 1
         return added

@@ -381,3 +381,19 @@ def test_categories_sort_by_total(monkeypatch, tmp_path, capsys):
     assert cli.main(["categories", "--sort", "total", "--json"]) == 0
     data = json.loads(capsys.readouterr().out, object_pairs_hook=list)
     assert data == [("travel", 50.0), ("food", 22.0), ("misc", 22.0)]
+
+
+def test_import_dry_run_does_not_save(monkeypatch, tmp_path, capsys):
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    csv_path = tmp_path / "in.csv"
+    csv_path.write_text(
+        "created_at,amount,category,description\n"
+        "2026-01-05T00:00:00+00:00,10,food,Tea\n"
+        "2026-01-06T00:00:00+00:00,5,travel,Bus\n",
+        encoding="utf-8",
+    )
+    assert cli.main(["import", str(csv_path), "--dry-run"]) == 0
+    assert "Would import 2 expense(s)" in capsys.readouterr().out
+    assert store.list() == []
+    assert cli.main(["import", str(csv_path)]) == 0
+    assert len(store.list()) == 2
