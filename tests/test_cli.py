@@ -331,3 +331,16 @@ def test_list_sort_description(monkeypatch, tmp_path, capsys):
     assert cli.main(["list", "--sort", "description", "--json"]) == 0
     data = json.loads(capsys.readouterr().out)
     assert [e["description"] for e in data] == ["apple", "Mango", "Zebra"]
+
+
+def test_duplicates_month_filter(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    for day in ("2026-01-05", "2026-01-06", "2026-02-05", "2026-02-06"):
+        cli.main(["add", "4", "Tea", "--date", day])
+    capsys.readouterr()
+    assert cli.main(["duplicates", "--month", "2026-01", "--json"]) == 0
+    groups = json.loads(capsys.readouterr().out)
+    assert len(groups) == 1 and len(groups[0]) == 2
+    assert {e["created_at"][:7] for e in groups[0]} == {"2026-01"}
