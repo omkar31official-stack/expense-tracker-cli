@@ -99,9 +99,11 @@ class ExpenseStore:
     def total(self) -> float:
         return round(sum(e.amount for e in self._load()), 2)
 
-    def stats(self, month: str | None = None) -> dict[str, float | int]:
-        """Return count, total, average and largest expense, optionally for one month."""
+    def stats(self, month: str | None = None, category: str | None = None) -> dict[str, float | int]:
+        """Return count, total, average and largest expense, optionally filtered."""
         expenses = self.in_month(month) if month else self._load()
+        if category:
+            expenses = [e for e in expenses if e.category == category]
         count = len(expenses)
         total = round(sum(e.amount for e in expenses), 2)
         average = round(total / count, 2) if count else 0.0

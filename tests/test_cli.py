@@ -409,3 +409,20 @@ def test_daily_category_filter(monkeypatch, tmp_path, capsys):
     capsys.readouterr()
     assert cli.main(["daily", "--month", "2026-01", "--category", "food", "--json"]) == 0
     assert json.loads(capsys.readouterr().out) == {"2026-01-05": 10.0, "2026-01-06": 3.0}
+
+
+def test_stats_category_filter(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "40", "Dinner", "--category", "food"])
+    cli.main(["add", "10", "Lunch", "--category", "food"])
+    cli.main(["add", "200", "Flight", "--category", "travel"])
+    capsys.readouterr()
+    assert cli.main(["stats", "--category", "food", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "count": 2,
+        "total": 50.0,
+        "average": 25.0,
+        "largest": 40.0,
+    }
