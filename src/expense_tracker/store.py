@@ -133,6 +133,15 @@ class ExpenseStore:
     def get_budget(self, month: str) -> float | None:
         return self._load_budgets().get(month)
 
+    def clear_budget(self, month: str) -> bool:
+        """Remove the budget for a month. Returns whether one was set."""
+        budgets = self._load_budgets()
+        if month not in budgets:
+            return False
+        del budgets[month]
+        self._budget_path().write_text(json.dumps(budgets, indent=2), encoding="utf-8")
+        return True
+
     def month_total(self, month: str) -> float:
         return round(sum(e.amount for e in self.in_month(month)), 2)
 

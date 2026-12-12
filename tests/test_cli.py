@@ -442,3 +442,16 @@ def test_find_sort_amount_and_date(monkeypatch, tmp_path, capsys):
     assert cli.main(["find", "tea", "--sort", "date", "--json"]) == 0
     by_date = json.loads(capsys.readouterr().out)
     assert [e["created_at"][:10] for e in by_date] == ["2026-01-01", "2026-01-02", "2026-01-03"]
+
+
+def test_budget_clear(monkeypatch, tmp_path, capsys):
+    import json
+
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    store.set_budget("2026-03", 100.0)
+    capsys.readouterr()
+    assert cli.main(["budget", "--month", "2026-03", "--clear", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"month": "2026-03", "budget": None}
+    assert store.get_budget("2026-03") is None
+    assert cli.main(["budget", "--month", "2026-03", "--clear"]) == 0
+    assert "No budget set" in capsys.readouterr().out

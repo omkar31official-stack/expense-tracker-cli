@@ -87,6 +87,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_budget = sub.add_parser("budget", help="Set or show a monthly budget")
     p_budget.add_argument("amount", nargs="?", type=float, help="Budget amount to set")
     p_budget.add_argument("--month", help="Month in YYYY-MM (default: current month)")
+    p_budget.add_argument("--clear", action="store_true", help="Remove the budget for the month")
     p_budget.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_clear = sub.add_parser("clear", help="Delete all expenses")
@@ -374,6 +375,18 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "budget":
         month = args.month or datetime.now(timezone.utc).strftime("%Y-%m")
+        if args.clear:
+            if args.amount is not None:
+                print("error: provide an amount or --clear, not both", file=sys.stderr)
+                return 1
+            removed = store.clear_budget(month)
+            if args.json:
+                import json
+
+                print(json.dumps({"month": month, "budget": None}, indent=2))
+                return 0
+            print(f"Budget for {month} cleared" if removed else f"No budget set for {month}.")
+            return 0
         if args.amount is not None:
             if args.amount <= 0:
                 print("error: budget must be positive", file=sys.stderr)
