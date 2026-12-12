@@ -397,3 +397,15 @@ def test_import_dry_run_does_not_save(monkeypatch, tmp_path, capsys):
     assert store.list() == []
     assert cli.main(["import", str(csv_path)]) == 0
     assert len(store.list()) == 2
+
+
+def test_daily_category_filter(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Lunch", "--category", "food", "--date", "2026-01-05"])
+    cli.main(["add", "7", "Bus", "--category", "travel", "--date", "2026-01-05"])
+    cli.main(["add", "3", "Coffee", "--category", "food", "--date", "2026-01-06"])
+    capsys.readouterr()
+    assert cli.main(["daily", "--month", "2026-01", "--category", "food", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"2026-01-05": 10.0, "2026-01-06": 3.0}
