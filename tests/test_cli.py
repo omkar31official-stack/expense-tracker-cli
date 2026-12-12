@@ -455,3 +455,19 @@ def test_budget_clear(monkeypatch, tmp_path, capsys):
     assert store.get_budget("2026-03") is None
     assert cli.main(["budget", "--month", "2026-03", "--clear"]) == 0
     assert "No budget set" in capsys.readouterr().out
+
+
+def test_import_skip_duplicates(monkeypatch, tmp_path, capsys):
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    csv_path = tmp_path / "in.csv"
+    csv_path.write_text(
+        "created_at,amount,category,description\n"
+        "2026-01-05T00:00:00+00:00,10,food,Tea\n"
+        "2026-01-06T00:00:00+00:00,5,travel,Bus\n",
+        encoding="utf-8",
+    )
+    assert cli.main(["import", str(csv_path)]) == 0
+    capsys.readouterr()
+    assert cli.main(["import", str(csv_path), "--skip-duplicates"]) == 0
+    assert "Imported 0 expense(s)" in capsys.readouterr().out
+    assert len(store.list()) == 2

@@ -119,6 +119,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_import = sub.add_parser("import", help="Import expenses from a CSV file")
     p_import.add_argument("path", help="Source CSV path")
     p_import.add_argument("--dry-run", action="store_true", help="Check the file without saving")
+    p_import.add_argument("--skip-duplicates", action="store_true", help="Skip rows already in the store")
 
     return parser
 
@@ -262,7 +263,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "import":
-        count = store.import_csv(args.path, dry_run=args.dry_run)
+        count = store.import_csv(args.path, dry_run=args.dry_run, skip_duplicates=args.skip_duplicates)
         if args.dry_run:
             print(f"Would import {count} expense(s) from {args.path}")
             return 0
