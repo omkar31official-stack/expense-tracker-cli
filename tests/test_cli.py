@@ -471,3 +471,17 @@ def test_import_skip_duplicates(monkeypatch, tmp_path, capsys):
     assert cli.main(["import", str(csv_path), "--skip-duplicates"]) == 0
     assert "Imported 0 expense(s)" in capsys.readouterr().out
     assert len(store.list()) == 2
+
+
+def test_delete_dry_run_changes_nothing(monkeypatch, tmp_path, capsys):
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee", "--category", "food"])
+    cli.main(["add", "5", "Bus", "--category", "travel"])
+    capsys.readouterr()
+    assert cli.main(["delete", "1", "--dry-run"]) == 0
+    assert "Would delete: Coffee (10.00)" in capsys.readouterr().out
+    assert cli.main(["delete", "--category", "food", "--dry-run"]) == 0
+    assert "Would delete 1 expense(s)" in capsys.readouterr().out
+    assert len(store.list()) == 2
+    assert cli.main(["delete", "9", "--dry-run"]) == 1
+    assert "no expense at position 9" in capsys.readouterr().err

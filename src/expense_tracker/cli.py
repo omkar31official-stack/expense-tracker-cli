@@ -43,6 +43,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_del = sub.add_parser("delete", help="Delete an expense by its position")
     p_del.add_argument("index", type=int, nargs="?", help="1-based position from 'list'")
     p_del.add_argument("--category", help="Delete every expense in this category")
+    p_del.add_argument("--dry-run", action="store_true", help="Show what would be deleted")
 
     p_edit = sub.add_parser("edit", help="Edit an expense by its position")
     p_edit.add_argument("index", type=int, help="1-based position from 'list'")
@@ -179,12 +180,24 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "delete":
         if args.category:
+            if args.dry_run:
+                count = len(store.by_category(args.category))
+                print(f"Would delete {count} expense(s) in category '{args.category}'")
+                return 0
             removed = store.delete_category(args.category)
             print(f"Deleted {removed} expense(s) in category '{args.category}'")
             return 0
         if args.index is None:
             print("error: provide an index or --category", file=sys.stderr)
             return 1
+        if args.dry_run:
+            expenses = store.list()
+            if args.index < 1 or args.index > len(expenses):
+                print(f"error: no expense at position {args.index}", file=sys.stderr)
+                return 1
+            expense = expenses[args.index - 1]
+            print(f"Would delete: {expense.description} ({expense.amount:.2f})")
+            return 0
         try:
             removed = store.delete(args.index)
         except IndexError as exc:
