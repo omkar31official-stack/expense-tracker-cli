@@ -426,3 +426,19 @@ def test_stats_category_filter(monkeypatch, tmp_path, capsys):
         "average": 25.0,
         "largest": 40.0,
     }
+
+
+def test_find_sort_amount_and_date(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Tea", "--date", "2026-01-03"])
+    cli.main(["add", "50", "Tea", "--date", "2026-01-01"])
+    cli.main(["add", "30", "Tea", "--date", "2026-01-02"])
+    capsys.readouterr()
+    assert cli.main(["find", "tea", "--sort", "amount", "--json"]) == 0
+    by_amount = json.loads(capsys.readouterr().out)
+    assert [e["amount"] for e in by_amount] == [50.0, 30.0, 10.0]
+    assert cli.main(["find", "tea", "--sort", "date", "--json"]) == 0
+    by_date = json.loads(capsys.readouterr().out)
+    assert [e["created_at"][:10] for e in by_date] == ["2026-01-01", "2026-01-02", "2026-01-03"]
