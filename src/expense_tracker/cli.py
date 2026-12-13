@@ -27,7 +27,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_list.add_argument("--year", type=int, help="Only show this year (YYYY)")
     p_list.add_argument(
         "--sort",
-        choices=["date", "amount", "description"],
+        choices=["date", "amount", "description", "category"],
         default="date",
         help="Sort order (default: date)",
     )
@@ -165,6 +165,8 @@ def main(argv: list[str] | None = None) -> int:
             expenses = sorted(expenses, key=lambda e: e.amount, reverse=True)
         elif args.sort == "description":
             expenses = sorted(expenses, key=lambda e: e.description.lower())
+        elif args.sort == "category":
+            expenses = sorted(expenses, key=lambda e: (e.category.lower(), e.created_at))
         if args.reverse:
             expenses = list(reversed(expenses))
         if args.limit is not None:

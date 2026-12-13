@@ -497,3 +497,20 @@ def test_list_year_filter(monkeypatch, tmp_path, capsys):
     assert cli.main(["list", "--year", "2026", "--json"]) == 0
     rows = json.loads(capsys.readouterr().out)
     assert [r["description"] for r in rows] == ["New"]
+
+
+def test_list_sort_category(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "5", "Late food", "--category", "food", "--date", "2026-01-05"])
+    cli.main(["add", "7", "Bus", "--category", "travel", "--date", "2026-01-02"])
+    cli.main(["add", "3", "Early food", "--category", "food", "--date", "2026-01-01"])
+    capsys.readouterr()
+    assert cli.main(["list", "--sort", "category", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert [(r["category"], r["description"]) for r in rows] == [
+        ("food", "Early food"),
+        ("food", "Late food"),
+        ("travel", "Bus"),
+    ]
