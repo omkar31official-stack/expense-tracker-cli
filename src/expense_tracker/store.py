@@ -183,10 +183,12 @@ class ExpenseStore:
             totals[day] = round(totals.get(day, 0.0) + e.amount, 2)
         return dict(sorted(totals.items()))
 
-    def duplicates(self, month: str | None = None) -> list[list[Expense]]:
+    def duplicates(self, month: str | None = None, category: str | None = None) -> list[list[Expense]]:
         """Return groups of expenses that share the same amount and description."""
         groups: dict[tuple, list[Expense]] = {}
         expenses = self.in_month(month) if month else self._load()
+        if category:
+            expenses = [e for e in expenses if e.category == category]
         for e in expenses:
             groups.setdefault((e.amount, e.description.lower()), []).append(e)
         return [g for g in groups.values() if len(g) > 1]

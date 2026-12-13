@@ -30,6 +30,9 @@ expense list --sort category
 # Find a description, limited to an amount range
 expense find lunch --min-amount 5 --max-amount 20
 
+# Show duplicates in one category
+expense duplicates --category food
+
 # Delete an expense by its position from 'list'
 expense delete 2
 

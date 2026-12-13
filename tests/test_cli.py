@@ -539,3 +539,18 @@ def test_find_amount_range(monkeypatch, tmp_path, capsys):
     assert cli.main(["find", "tea", "--min-amount", "5", "--max-amount", "20", "--json"]) == 0
     rows = json.loads(capsys.readouterr().out)
     assert [r["amount"] for r in rows] == [12.0]
+
+
+def test_duplicates_category_filter(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Tea", "--category", "food"])
+    cli.main(["add", "10", "Tea", "--category", "food"])
+    cli.main(["add", "10", "Tea", "--category", "travel"])
+    cli.main(["add", "10", "Tea", "--category", "travel"])
+    capsys.readouterr()
+    assert cli.main(["duplicates", "--category", "food", "--json"]) == 0
+    groups = json.loads(capsys.readouterr().out)
+    assert len(groups) == 1
+    assert [row["category"] for row in groups[0]] == ["food", "food"]
