@@ -526,3 +526,16 @@ def test_total_year_filter(monkeypatch, tmp_path, capsys):
     capsys.readouterr()
     assert cli.main(["total", "--year", "2026", "--json"]) == 0
     assert json.loads(capsys.readouterr().out) == {"total": 25.0}
+
+
+def test_find_amount_range(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "4", "Tea"])
+    cli.main(["add", "12", "Tea"])
+    cli.main(["add", "30", "Tea"])
+    capsys.readouterr()
+    assert cli.main(["find", "tea", "--min-amount", "5", "--max-amount", "20", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert [r["amount"] for r in rows] == [12.0]

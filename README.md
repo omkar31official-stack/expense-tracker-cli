@@ -27,6 +27,9 @@ expense list --year 2026
 # Sort by category, then date
 expense list --sort category
 
+# Find a description, limited to an amount range
+expense find lunch --min-amount 5 --max-amount 20
+
 # Delete an expense by its position from 'list'
 expense delete 2
 
