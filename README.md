@@ -21,6 +21,9 @@ expense list
 # List only one category
 expense list --category food
 
+# List only one year
+expense list --year 2026
+
 # Delete an expense by its position from 'list'
 expense delete 2
 

@@ -24,6 +24,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_list = sub.add_parser("list", help="List all expenses")
     p_list.add_argument("--category", help="Only show this category")
     p_list.add_argument("--month", help="Only show this month (YYYY-MM)")
+    p_list.add_argument("--year", type=int, help="Only show this year (YYYY)")
     p_list.add_argument(
         "--sort",
         choices=["date", "amount", "description"],
@@ -154,6 +155,8 @@ def main(argv: list[str] | None = None) -> int:
             expenses = [e for e in expenses if e.category == args.category]
         if args.month:
             expenses = [e for e in expenses if e.created_at[:7] == args.month]
+        if args.year is not None:
+            expenses = [e for e in expenses if e.created_at[:4] == f"{args.year:04d}"]
         if args.min_amount is not None:
             expenses = [e for e in expenses if e.amount >= args.min_amount]
         if args.max_amount is not None:

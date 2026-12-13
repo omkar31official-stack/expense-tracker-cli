@@ -485,3 +485,15 @@ def test_delete_dry_run_changes_nothing(monkeypatch, tmp_path, capsys):
     assert len(store.list()) == 2
     assert cli.main(["delete", "9", "--dry-run"]) == 1
     assert "no expense at position 9" in capsys.readouterr().err
+
+
+def test_list_year_filter(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Old", "--date", "2025-12-31"])
+    cli.main(["add", "20", "New", "--date", "2026-01-01"])
+    capsys.readouterr()
+    assert cli.main(["list", "--year", "2026", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert [r["description"] for r in rows] == ["New"]
