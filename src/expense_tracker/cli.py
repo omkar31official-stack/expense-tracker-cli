@@ -45,6 +45,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_del = sub.add_parser("delete", help="Delete an expense by its position")
     p_del.add_argument("index", type=int, nargs="?", help="1-based position from 'list'")
     p_del.add_argument("--category", help="Delete every expense in this category")
+    p_del.add_argument("--month", help="Delete every expense in this month (YYYY-MM)")
     p_del.add_argument("--dry-run", action="store_true", help="Show what would be deleted")
 
     p_edit = sub.add_parser("edit", help="Edit an expense by its position")
@@ -188,6 +189,17 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "delete":
+        if args.category and args.month:
+            print("error: use --category or --month, not both", file=sys.stderr)
+            return 1
+        if args.month:
+            if args.dry_run:
+                count = len([e for e in store.list() if e.created_at[:7] == args.month])
+                print(f"Would delete {count} expense(s) in {args.month}")
+                return 0
+            removed = store.delete_month(args.month)
+            print(f"Deleted {removed} expense(s) in {args.month}")
+            return 0
         if args.category:
             if args.dry_run:
                 count = len(store.by_category(args.category))

@@ -554,3 +554,19 @@ def test_duplicates_category_filter(monkeypatch, tmp_path, capsys):
     groups = json.loads(capsys.readouterr().out)
     assert len(groups) == 1
     assert [row["category"] for row in groups[0]] == ["food", "food"]
+
+
+def test_delete_month(monkeypatch, tmp_path, capsys):
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Jan one", "--date", "2026-01-05"])
+    cli.main(["add", "20", "Jan two", "--date", "2026-01-20"])
+    cli.main(["add", "30", "Feb", "--date", "2026-02-01"])
+    capsys.readouterr()
+    assert cli.main(["delete", "--month", "2026-01", "--dry-run"]) == 0
+    assert "Would delete 2 expense(s)" in capsys.readouterr().out
+    assert len(store.list()) == 3
+    assert cli.main(["delete", "--month", "2026-01"]) == 0
+    assert "Deleted 2 expense(s)" in capsys.readouterr().out
+    assert [e.description for e in store.list()] == ["Feb"]
+    assert cli.main(["delete", "--month", "2026-01", "--category", "food"]) == 1
+    assert "not both" in capsys.readouterr().err

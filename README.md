@@ -36,6 +36,10 @@ expense duplicates --category food
 # Delete an expense by its position from 'list'
 expense delete 2
 
+# Delete every expense in a month (preview first)
+expense delete --month 2026-01 --dry-run
+expense delete --month 2026-01
+
 # Show total spent
 expense total
 

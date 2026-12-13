@@ -159,6 +159,14 @@ class ExpenseStore:
         self._save(kept)
         return removed
 
+    def delete_month(self, month: str) -> int:
+        """Delete every expense in the given YYYY-MM month. Returns the number removed."""
+        expenses = self._load()
+        kept = [e for e in expenses if e.created_at[:7] != month]
+        removed = len(expenses) - len(kept)
+        self._save(kept)
+        return removed
+
     def report(self, month: str) -> dict:
         """Return a summary for a month: count, total and per-category totals."""
         expenses = self.in_month(month)
