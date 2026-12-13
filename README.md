@@ -33,6 +33,9 @@ expense delete 2
 # Show total spent
 expense total
 
+# Show total spent in one year
+expense total --year 2026
+
 # Show total spent per month
 expense summary
 ```

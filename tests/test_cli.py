@@ -514,3 +514,15 @@ def test_list_sort_category(monkeypatch, tmp_path, capsys):
         ("food", "Late food"),
         ("travel", "Bus"),
     ]
+
+
+def test_total_year_filter(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Old", "--date", "2025-12-31"])
+    cli.main(["add", "20", "New", "--date", "2026-01-01"])
+    cli.main(["add", "5", "Also new", "--date", "2026-06-01"])
+    capsys.readouterr()
+    assert cli.main(["total", "--year", "2026", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"total": 25.0}
