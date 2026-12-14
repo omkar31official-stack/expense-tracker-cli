@@ -599,3 +599,16 @@ def test_stats_year_filter(monkeypatch, tmp_path, capsys):
         "average": 30.0,
         "largest": 40.0,
     }
+
+
+def test_top_year_filter(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Old big", "--date", "2025-12-31"])
+    cli.main(["add", "20", "New small", "--date", "2026-01-01"])
+    cli.main(["add", "40", "New big", "--date", "2026-02-01"])
+    capsys.readouterr()
+    assert cli.main(["top", "--year", "2026", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert [r["description"] for r in rows] == ["New big", "New small"]

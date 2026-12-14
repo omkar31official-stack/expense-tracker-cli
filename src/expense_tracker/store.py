@@ -113,9 +113,12 @@ class ExpenseStore:
         largest = max((e.amount for e in expenses), default=0.0)
         return {"count": count, "total": total, "average": average, "largest": largest}
 
-    def top(self, n: int, month: str | None = None, category: str | None = None) -> list[Expense]:
+    def top(self, n: int, month: str | None = None, category: str | None = None, year: int | None = None) -> list[Expense]:
         """Return the n largest expenses, biggest first, optionally filtered."""
         expenses = self.in_month(month) if month else self._load()
+        if year is not None:
+            prefix = f"{year:04d}-"
+            expenses = [e for e in expenses if e.created_at.startswith(prefix)]
         if category:
             expenses = [e for e in expenses if e.category == category]
         return sorted(expenses, key=lambda e: e.amount, reverse=True)[:n]
