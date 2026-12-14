@@ -626,3 +626,20 @@ def test_export_year_filter(monkeypatch, tmp_path, capsys):
     with out.open(newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
     assert [r["description"] for r in rows] == ["New"]
+
+
+def test_budget_list(monkeypatch, tmp_path, capsys):
+    import json
+
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    store.set_budget("2026-01", 100.0)
+    store.set_budget("2026-02", 50.0)
+    cli.main(["add", "30", "Jan", "--date", "2026-01-10"])
+    cli.main(["add", "60", "Feb", "--date", "2026-02-10"])
+    capsys.readouterr()
+    assert cli.main(["budget", "--list", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert rows["2026-01"] == {"budget": 100.0, "spent": 30.0, "remaining": 70.0}
+    assert rows["2026-02"] == {"budget": 50.0, "spent": 60.0, "remaining": -10.0}
+    assert cli.main(["budget", "--list"]) == 0
+    assert "2026-01: budget 100.00" in capsys.readouterr().out

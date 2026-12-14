@@ -139,6 +139,10 @@ class ExpenseStore:
     def get_budget(self, month: str) -> float | None:
         return self._load_budgets().get(month)
 
+    def list_budgets(self) -> dict[str, float]:
+        """Return every configured monthly budget, sorted by month."""
+        return dict(sorted(self._load_budgets().items()))
+
     def clear_budget(self, month: str) -> bool:
         """Remove the budget for a month. Returns whether one was set."""
         budgets = self._load_budgets()

@@ -52,6 +52,9 @@ expense delete 2
 expense delete --month 2026-01 --dry-run
 expense delete --month 2026-01
 
+# Show every configured monthly budget
+expense budget --list
+
 # Show total spent
 expense total
 

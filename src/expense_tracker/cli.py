@@ -95,6 +95,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_budget.add_argument("amount", nargs="?", type=float, help="Budget amount to set")
     p_budget.add_argument("--month", help="Month in YYYY-MM (default: current month)")
     p_budget.add_argument("--clear", action="store_true", help="Remove the budget for the month")
+    p_budget.add_argument("--list", action="store_true", help="Show every configured budget")
     p_budget.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_clear = sub.add_parser("clear", help="Delete all expenses")
@@ -422,6 +423,33 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "budget":
         month = args.month or datetime.now(timezone.utc).strftime("%Y-%m")
+        if args.list:
+            if args.amount is not None or args.clear:
+                print("error: use --list alone", file=sys.stderr)
+                return 1
+            budgets = store.list_budgets()
+            if not budgets:
+                print("No budgets set.")
+                return 0
+            rows = {
+                m: {
+                    "budget": b,
+                    "spent": store.month_total(m),
+                    "remaining": round(b - store.month_total(m), 2),
+                }
+                for m, b in budgets.items()
+            }
+            if args.json:
+                import json
+
+                print(json.dumps(rows, indent=2))
+                return 0
+            for m, row in rows.items():
+                print(
+                    f"{m}: budget {row['budget']:.2f}, spent {row['spent']:.2f}, "
+                    f"remaining {row['remaining']:.2f}"
+                )
+            return 0
         if args.clear:
             if args.amount is not None:
                 print("error: provide an amount or --clear, not both", file=sys.stderr)
