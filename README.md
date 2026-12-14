@@ -55,6 +55,9 @@ expense delete --month 2026-01
 # Show every configured monthly budget
 expense budget --list
 
+# Preview clearing all expenses
+expense clear --dry-run
+
 # Show total spent
 expense total
 

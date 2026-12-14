@@ -643,3 +643,17 @@ def test_budget_list(monkeypatch, tmp_path, capsys):
     assert rows["2026-02"] == {"budget": 50.0, "spent": 60.0, "remaining": -10.0}
     assert cli.main(["budget", "--list"]) == 0
     assert "2026-01: budget 100.00" in capsys.readouterr().out
+
+
+def test_clear_dry_run(monkeypatch, tmp_path, capsys):
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee"])
+    cli.main(["add", "5", "Bus"])
+    capsys.readouterr()
+    assert cli.main(["clear", "--dry-run"]) == 0
+    assert "Would clear 2 expense(s)" in capsys.readouterr().out
+    assert len(store.list()) == 2
+    assert cli.main(["clear", "--dry-run", "--yes"]) == 0
+    assert len(store.list()) == 2
+    assert cli.main(["clear", "--yes"]) == 0
+    assert store.list() == []
