@@ -204,10 +204,13 @@ class ExpenseStore:
     def by_category(self, category: str) -> list[Expense]:
         return [e for e in self._load() if e.category == category]
 
-    def category_totals(self, month: str | None = None) -> dict[str, float]:
+    def category_totals(self, month: str | None = None, year: int | None = None) -> dict[str, float]:
         """Return total spent per category, sorted by category name."""
         totals: dict[str, float] = {}
         expenses = self.in_month(month) if month else self._load()
+        if year is not None:
+            prefix = f"{year:04d}-"
+            expenses = [e for e in expenses if e.created_at.startswith(prefix)]
         for e in expenses:
             totals[e.category] = round(totals.get(e.category, 0.0) + e.amount, 2)
         return dict(sorted(totals.items()))

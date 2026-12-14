@@ -62,6 +62,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_categories = sub.add_parser("categories", help="Show total spent per category")
     p_categories.add_argument("--month", help="Only this month (YYYY-MM)")
+    p_categories.add_argument("--year", type=int, help="Only this year (YYYY)")
     p_categories.add_argument(
         "--sort",
         choices=["name", "total"],
@@ -307,7 +308,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "categories":
-        totals = store.category_totals(args.month)
+        totals = store.category_totals(args.month, args.year)
         if args.sort == "total":
             totals = dict(sorted(totals.items(), key=lambda item: (-item[1], item[0])))
         if not totals:

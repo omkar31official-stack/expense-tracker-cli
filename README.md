@@ -33,6 +33,9 @@ expense find lunch --min-amount 5 --max-amount 20
 # Show duplicates in one category
 expense duplicates --category food
 
+# Show category totals for one year
+expense categories --year 2026
+
 # Delete an expense by its position from 'list'
 expense delete 2
 
