@@ -612,3 +612,17 @@ def test_top_year_filter(monkeypatch, tmp_path, capsys):
     assert cli.main(["top", "--year", "2026", "--json"]) == 0
     rows = json.loads(capsys.readouterr().out)
     assert [r["description"] for r in rows] == ["New big", "New small"]
+
+
+def test_export_year_filter(monkeypatch, tmp_path, capsys):
+    import csv
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Old", "--date", "2025-12-31"])
+    cli.main(["add", "20", "New", "--date", "2026-01-01"])
+    capsys.readouterr()
+    out = tmp_path / "out.csv"
+    assert cli.main(["export", str(out), "--year", "2026"]) == 0
+    with out.open(newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    assert [r["description"] for r in rows] == ["New"]

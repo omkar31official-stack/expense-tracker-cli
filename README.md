@@ -42,6 +42,9 @@ expense stats --year 2026
 # Show the largest expenses in one year
 expense top -n 5 --year 2026
 
+# Export only one year to CSV
+expense export out.csv --year 2026
+
 # Delete an expense by its position from 'list'
 expense delete 2
 
