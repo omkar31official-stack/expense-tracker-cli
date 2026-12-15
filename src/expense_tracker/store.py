@@ -230,10 +230,13 @@ class ExpenseStore:
         q = query.lower()
         return [e for e in self._load() if q in e.description.lower()]
 
-    def monthly_summary(self) -> dict[str, float]:
+    def monthly_summary(self, category: str | None = None) -> dict[str, float]:
         """Return total spent per YYYY-MM month, sorted by month."""
         totals: dict[str, float] = {}
-        for e in self._load():
+        expenses = self._load()
+        if category:
+            expenses = [e for e in expenses if e.category == category]
+        for e in expenses:
             month = e.created_at[:7] or "unknown"
             totals[month] = round(totals.get(month, 0.0) + e.amount, 2)
         return dict(sorted(totals.items()))

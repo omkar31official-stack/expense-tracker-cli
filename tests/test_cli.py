@@ -657,3 +657,15 @@ def test_clear_dry_run(monkeypatch, tmp_path, capsys):
     assert len(store.list()) == 2
     assert cli.main(["clear", "--yes"]) == 0
     assert store.list() == []
+
+
+def test_summary_category_filter(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Jan food", "--category", "food", "--date", "2026-01-05"])
+    cli.main(["add", "5", "Jan travel", "--category", "travel", "--date", "2026-01-06"])
+    cli.main(["add", "20", "Feb food", "--category", "food", "--date", "2026-02-05"])
+    capsys.readouterr()
+    assert cli.main(["summary", "--category", "food", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"2026-01": 10.0, "2026-02": 20.0}

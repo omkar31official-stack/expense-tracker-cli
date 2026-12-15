@@ -58,6 +58,9 @@ expense budget --list
 # Preview clearing all expenses
 expense clear --dry-run
 
+# Monthly summary for one category
+expense summary --category food
+
 # Show total spent
 expense total
 
