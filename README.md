@@ -67,6 +67,9 @@ expense report --month 2026-01 --category food
 # Preview an edit without saving
 expense edit 1 --amount 12.50 --dry-run
 
+# Show only items repeated at least 3 times
+expense duplicates --min-count 3
+
 # Show total spent
 expense total
 

@@ -92,6 +92,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_dups = sub.add_parser("duplicates", help="List expenses that look duplicated")
     p_dups.add_argument("--month", help="Only this month (YYYY-MM)")
     p_dups.add_argument("--category", help="Only this category")
+    p_dups.add_argument("--min-count", type=int, default=2, help="Minimum copies to report (default 2)")
     p_dups.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_budget = sub.add_parser("budget", help="Set or show a monthly budget")
@@ -427,7 +428,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "duplicates":
-        groups = store.duplicates(args.month, args.category)
+        if args.min_count < 2:
+            print("error: --min-count must be at least 2", file=sys.stderr)
+            return 1
+        groups = store.duplicates(args.month, args.category, args.min_count)
         if not groups:
             print("No duplicates found.")
             return 0

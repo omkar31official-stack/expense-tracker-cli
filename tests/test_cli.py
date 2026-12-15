@@ -697,3 +697,21 @@ def test_edit_dry_run(monkeypatch, tmp_path, capsys):
     assert store.list()[0].amount == 10
     assert cli.main(["edit", "9", "--amount", "5", "--dry-run"]) == 1
     assert "no expense at position 9" in capsys.readouterr().err
+
+
+def test_duplicates_min_count(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    for _ in range(3):
+        cli.main(["add", "10", "Tea", "--category", "food"])
+    for _ in range(2):
+        cli.main(["add", "5", "Bus", "--category", "travel"])
+    capsys.readouterr()
+    assert cli.main(["duplicates", "--min-count", "3", "--json"]) == 0
+    groups = json.loads(capsys.readouterr().out)
+    assert len(groups) == 1
+    assert len(groups[0]) == 3
+    assert groups[0][0]["description"] == "Tea"
+    assert cli.main(["duplicates", "--min-count", "1"]) == 1
+    assert "at least 2" in capsys.readouterr().err
