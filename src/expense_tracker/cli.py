@@ -54,6 +54,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_edit.add_argument("--description", help="New description")
     p_edit.add_argument("--category", help="New category")
     p_edit.add_argument("--date", help="New date (YYYY-MM-DD)")
+    p_edit.add_argument("--dry-run", action="store_true", help="Show the update without saving")
 
     p_summary = sub.add_parser("summary", help="Show total spent per month")
     p_summary.add_argument("--month", help="Only this month (YYYY-MM)")
@@ -246,6 +247,21 @@ def main(argv: list[str] | None = None) -> int:
             except ValueError:
                 print("error: date must be YYYY-MM-DD", file=sys.stderr)
                 return 1
+        if args.dry_run:
+            expenses = store.list()
+            if args.index < 1 or args.index > len(expenses):
+                print(f"error: no expense at position {args.index}", file=sys.stderr)
+                return 1
+            e = expenses[args.index - 1]
+            new_amount = args.amount if args.amount is not None else e.amount
+            new_desc = args.description if args.description is not None else e.description
+            new_cat = args.category if args.category is not None else e.category
+            new_date = new_date if new_date is not None else e.created_at[:10]
+            print(
+                f"Would update #{args.index}: {new_desc} ({new_amount:.2f}) "
+                f"[{new_cat}] on {new_date}"
+            )
+            return 0
         try:
             updated = store.edit(
                 args.index,

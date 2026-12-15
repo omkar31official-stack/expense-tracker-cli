@@ -686,3 +686,14 @@ def test_report_category_filter(monkeypatch, tmp_path, capsys):
         "total": 15.0,
         "categories": {"food": 15.0},
     }
+
+
+def test_edit_dry_run(monkeypatch, tmp_path, capsys):
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee", "--category", "food", "--date", "2026-01-01"])
+    capsys.readouterr()
+    assert cli.main(["edit", "1", "--amount", "12", "--dry-run"]) == 0
+    assert "Would update #1: Coffee (12.00) [food] on 2026-01-01" in capsys.readouterr().out
+    assert store.list()[0].amount == 10
+    assert cli.main(["edit", "9", "--amount", "5", "--dry-run"]) == 1
+    assert "no expense at position 9" in capsys.readouterr().err
