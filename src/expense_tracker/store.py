@@ -177,9 +177,11 @@ class ExpenseStore:
         self._save(kept)
         return removed
 
-    def report(self, month: str) -> dict:
+    def report(self, month: str, category: str | None = None) -> dict:
         """Return a summary for a month: count, total and per-category totals."""
         expenses = self.in_month(month)
+        if category:
+            expenses = [e for e in expenses if e.category == category]
         totals: dict[str, float] = {}
         for e in expenses:
             totals[e.category] = round(totals.get(e.category, 0.0) + e.amount, 2)

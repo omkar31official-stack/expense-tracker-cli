@@ -61,6 +61,9 @@ expense clear --dry-run
 # Monthly summary for one category
 expense summary --category food
 
+# Monthly report for one category
+expense report --month 2026-01 --category food
+
 # Show total spent
 expense total
 

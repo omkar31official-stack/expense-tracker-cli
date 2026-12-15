@@ -669,3 +669,20 @@ def test_summary_category_filter(monkeypatch, tmp_path, capsys):
     capsys.readouterr()
     assert cli.main(["summary", "--category", "food", "--json"]) == 0
     assert json.loads(capsys.readouterr().out) == {"2026-01": 10.0, "2026-02": 20.0}
+
+
+def test_report_category_filter(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Lunch", "--category", "food", "--date", "2026-01-05"])
+    cli.main(["add", "5", "Coffee", "--category", "food", "--date", "2026-01-06"])
+    cli.main(["add", "30", "Train", "--category", "travel", "--date", "2026-01-07"])
+    capsys.readouterr()
+    assert cli.main(["report", "--month", "2026-01", "--category", "food", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "month": "2026-01",
+        "count": 2,
+        "total": 15.0,
+        "categories": {"food": 15.0},
+    }

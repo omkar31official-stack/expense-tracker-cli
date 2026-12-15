@@ -80,6 +80,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_report = sub.add_parser("report", help="Show a monthly report with category breakdown")
     p_report.add_argument("--month", help="Month in YYYY-MM (default: current month)")
+    p_report.add_argument("--category", help="Only this category")
     p_report.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_daily = sub.add_parser("daily", help="Show total spent per day for a month")
@@ -383,7 +384,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "report":
         month = args.month or datetime.now(timezone.utc).strftime("%Y-%m")
-        r = store.report(month)
+        r = store.report(month, args.category)
         if args.json:
             import json
 
