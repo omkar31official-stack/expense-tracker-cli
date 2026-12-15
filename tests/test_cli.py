@@ -568,8 +568,8 @@ def test_delete_month(monkeypatch, tmp_path, capsys):
     assert cli.main(["delete", "--month", "2026-01"]) == 0
     assert "Deleted 2 expense(s)" in capsys.readouterr().out
     assert [e.description for e in store.list()] == ["Feb"]
-    assert cli.main(["delete", "--month", "2026-01", "--category", "food"]) == 1
-    assert "not both" in capsys.readouterr().err
+    assert cli.main(["delete", "--month", "2026-01", "--category", "food"]) == 0
+    assert "Deleted 0 expense(s)" in capsys.readouterr().out
 
 
 def test_categories_year_filter(monkeypatch, tmp_path, capsys):
@@ -732,3 +732,17 @@ def test_find_sort_category(monkeypatch, tmp_path, capsys):
         ("food", "Tea late"),
         ("travel", "Tea trip"),
     ]
+
+
+def test_delete_combined_month_category(monkeypatch, tmp_path, capsys):
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Jan food", "--category", "food", "--date", "2026-01-05"])
+    cli.main(["add", "20", "Jan travel", "--category", "travel", "--date", "2026-01-06"])
+    cli.main(["add", "30", "Feb food", "--category", "food", "--date", "2026-02-05"])
+    capsys.readouterr()
+    assert cli.main(["delete", "--month", "2026-01", "--category", "food", "--dry-run"]) == 0
+    assert "Would delete 1 expense(s) in category 'food' for 2026-01" in capsys.readouterr().out
+    assert len(store.list()) == 3
+    assert cli.main(["delete", "--month", "2026-01", "--category", "food"]) == 0
+    assert "Deleted 1 expense(s) in category 'food' for 2026-01" in capsys.readouterr().out
+    assert [e.description for e in store.list()] == ["Jan travel", "Feb food"]

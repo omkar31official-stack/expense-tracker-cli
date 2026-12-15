@@ -52,6 +52,9 @@ expense delete 2
 expense delete --month 2026-01 --dry-run
 expense delete --month 2026-01
 
+# Delete one category in one month
+expense delete --month 2026-01 --category food
+
 # Show every configured monthly budget
 expense budget --list
 

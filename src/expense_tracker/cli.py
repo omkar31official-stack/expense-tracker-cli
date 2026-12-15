@@ -200,8 +200,23 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "delete":
         if args.category and args.month:
-            print("error: use --category or --month, not both", file=sys.stderr)
-            return 1
+            matches = [
+                e
+                for e in store.list()
+                if e.created_at[:7] == args.month and e.category == args.category
+            ]
+            if args.dry_run:
+                print(
+                    f"Would delete {len(matches)} expense(s) in category "
+                    f"'{args.category}' for {args.month}"
+                )
+                return 0
+            removed = store.delete_filtered(month=args.month, category=args.category)
+            print(
+                f"Deleted {removed} expense(s) in category "
+                f"'{args.category}' for {args.month}"
+            )
+            return 0
         if args.month:
             if args.dry_run:
                 count = len([e for e in store.list() if e.created_at[:7] == args.month])

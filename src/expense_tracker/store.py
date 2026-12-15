@@ -177,6 +177,21 @@ class ExpenseStore:
         self._save(kept)
         return removed
 
+    def delete_filtered(self, *, month: str | None = None, category: str | None = None) -> int:
+        """Delete expenses matching a month and category. Returns the number removed."""
+        expenses = self._load()
+        kept = [
+            e
+            for e in expenses
+            if not (
+                (month is None or e.created_at[:7] == month)
+                and (category is None or e.category == category)
+            )
+        ]
+        removed = len(expenses) - len(kept)
+        self._save(kept)
+        return removed
+
     def report(self, month: str, category: str | None = None) -> dict:
         """Return a summary for a month: count, total and per-category totals."""
         expenses = self.in_month(month)
