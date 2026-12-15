@@ -121,7 +121,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_find.add_argument("--max-amount", type=float, help="Only show amounts <= this")
     p_find.add_argument(
         "--sort",
-        choices=["date", "amount"],
+        choices=["date", "amount", "category"],
         default="date",
         help="Sort order (default: date)",
     )
@@ -361,6 +361,8 @@ def main(argv: list[str] | None = None) -> int:
             matches = [e for e in matches if e.amount <= args.max_amount]
         if args.sort == "amount":
             matches = sorted(matches, key=lambda e: e.amount, reverse=True)
+        elif args.sort == "category":
+            matches = sorted(matches, key=lambda e: (e.category.lower(), e.created_at))
         else:
             matches = sorted(matches, key=lambda e: e.created_at)
         if not matches:

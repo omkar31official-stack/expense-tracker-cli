@@ -715,3 +715,20 @@ def test_duplicates_min_count(monkeypatch, tmp_path, capsys):
     assert groups[0][0]["description"] == "Tea"
     assert cli.main(["duplicates", "--min-count", "1"]) == 1
     assert "at least 2" in capsys.readouterr().err
+
+
+def test_find_sort_category(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "5", "Tea late", "--category", "food", "--date", "2026-01-05"])
+    cli.main(["add", "7", "Tea trip", "--category", "travel", "--date", "2026-01-02"])
+    cli.main(["add", "3", "Tea early", "--category", "food", "--date", "2026-01-01"])
+    capsys.readouterr()
+    assert cli.main(["find", "tea", "--sort", "category", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert [(r["category"], r["description"]) for r in rows] == [
+        ("food", "Tea early"),
+        ("food", "Tea late"),
+        ("travel", "Tea trip"),
+    ]
