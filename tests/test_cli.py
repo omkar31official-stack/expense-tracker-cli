@@ -810,3 +810,24 @@ def test_add_json_output(monkeypatch, tmp_path, capsys):
     assert data["category"] == "food"
     assert data["created_at"] == "2026-03-01T00:00:00+00:00"
     assert len(store.list()) == 1
+
+
+def test_import_json_output(monkeypatch, tmp_path, capsys):
+    import json
+
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    csv_path = tmp_path / "in.csv"
+    csv_path.write_text(
+        "created_at,amount,category,description\n"
+        "2026-01-05T00:00:00+00:00,10,food,Tea\n"
+        "2026-01-06T00:00:00+00:00,5,travel,Bus\n",
+        encoding="utf-8",
+    )
+    assert cli.main(["import", str(csv_path), "--dry-run", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data == {"path": str(csv_path), "count": 2, "dry_run": True}
+    assert store.list() == []
+    assert cli.main(["import", str(csv_path), "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data == {"path": str(csv_path), "count": 2, "dry_run": False}
+    assert len(store.list()) == 2
