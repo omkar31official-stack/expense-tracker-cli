@@ -73,6 +73,9 @@ expense edit 1 --amount 12.50 --dry-run
 # Show only items repeated at least 3 times
 expense duplicates --min-count 3
 
+# Show duplicates from one year
+expense duplicates --year 2026
+
 # Find matching expenses sorted by category
 expense find tea --sort category
 

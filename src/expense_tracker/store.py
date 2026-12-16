@@ -219,11 +219,18 @@ class ExpenseStore:
         return dict(sorted(totals.items()))
 
     def duplicates(
-        self, month: str | None = None, category: str | None = None, min_count: int = 2
+        self,
+        month: str | None = None,
+        category: str | None = None,
+        min_count: int = 2,
+        year: int | None = None,
     ) -> list[list[Expense]]:
         """Return groups of expenses that share the same amount and description."""
         groups: dict[tuple, list[Expense]] = {}
         expenses = self.in_month(month) if month else self._load()
+        if year is not None:
+            prefix = f"{year:04d}-"
+            expenses = [e for e in expenses if e.created_at.startswith(prefix)]
         if category:
             expenses = [e for e in expenses if e.category == category]
         for e in expenses:

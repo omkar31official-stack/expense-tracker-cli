@@ -758,3 +758,18 @@ def test_find_year_filter(monkeypatch, tmp_path, capsys):
     assert cli.main(["find", "tea", "--year", "2026", "--json"]) == 0
     rows = json.loads(capsys.readouterr().out)
     assert [r["description"] for r in rows] == ["New tea"]
+
+
+def test_duplicates_year_filter(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Tea", "--date", "2025-05-01"])
+    cli.main(["add", "10", "Tea", "--date", "2025-06-01"])
+    cli.main(["add", "10", "Tea", "--date", "2026-01-01"])
+    cli.main(["add", "10", "Tea", "--date", "2026-02-01"])
+    capsys.readouterr()
+    assert cli.main(["duplicates", "--year", "2026", "--json"]) == 0
+    groups = json.loads(capsys.readouterr().out)
+    assert len(groups) == 1
+    assert [row["created_at"][:4] for row in groups[0]] == ["2026", "2026"]
