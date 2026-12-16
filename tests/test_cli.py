@@ -746,3 +746,15 @@ def test_delete_combined_month_category(monkeypatch, tmp_path, capsys):
     assert cli.main(["delete", "--month", "2026-01", "--category", "food"]) == 0
     assert "Deleted 1 expense(s) in category 'food' for 2026-01" in capsys.readouterr().out
     assert [e.description for e in store.list()] == ["Jan travel", "Feb food"]
+
+
+def test_find_year_filter(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Old tea", "--date", "2025-12-31"])
+    cli.main(["add", "20", "New tea", "--date", "2026-01-01"])
+    capsys.readouterr()
+    assert cli.main(["find", "tea", "--year", "2026", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert [r["description"] for r in rows] == ["New tea"]

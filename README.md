@@ -76,6 +76,9 @@ expense duplicates --min-count 3
 # Find matching expenses sorted by category
 expense find tea --sort category
 
+# Find matching expenses from one year
+expense find tea --year 2026
+
 # Show total spent
 expense total
 
