@@ -20,6 +20,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_add.add_argument("description", help="What it was for")
     p_add.add_argument("--category", default="uncategorized", help="Category")
     p_add.add_argument("--date", help="Date of the expense (YYYY-MM-DD); defaults to today")
+    p_add.add_argument("--json", action="store_true", help="Print the added expense as JSON")
 
     p_list = sub.add_parser("list", help="List all expenses")
     p_list.add_argument("--category", help="Only show this category")
@@ -163,7 +164,18 @@ def main(argv: list[str] | None = None) -> int:
                 print("error: date must be YYYY-MM-DD", file=sys.stderr)
                 return 1
             kwargs["created_at"] = f"{parsed_date}T00:00:00+00:00"
-        store.add(Expense(amount=args.amount, description=args.description.strip(), category=args.category, **kwargs))
+        expense = Expense(
+            amount=args.amount,
+            description=args.description.strip(),
+            category=args.category,
+            **kwargs,
+        )
+        store.add(expense)
+        if args.json:
+            import json
+
+            print(json.dumps(expense.to_dict(), indent=2))
+            return 0
         print(f"Added: {args.description} ({args.amount:.2f})")
         return 0
 

@@ -797,3 +797,16 @@ def test_stats_extended(monkeypatch, tmp_path, capsys):
     assert cli.main(["stats", "--extended"]) == 0
     out = capsys.readouterr().out
     assert "Smallest: 10.00" in out and "Median:  30.00" in out
+
+
+def test_add_json_output(monkeypatch, tmp_path, capsys):
+    import json
+
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    assert cli.main(["add", "12.5", "Lunch", "--category", "food", "--date", "2026-03-01", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["amount"] == 12.5
+    assert data["description"] == "Lunch"
+    assert data["category"] == "food"
+    assert data["created_at"] == "2026-03-01T00:00:00+00:00"
+    assert len(store.list()) == 1
