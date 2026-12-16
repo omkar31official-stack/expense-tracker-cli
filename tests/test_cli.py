@@ -773,3 +773,27 @@ def test_duplicates_year_filter(monkeypatch, tmp_path, capsys):
     groups = json.loads(capsys.readouterr().out)
     assert len(groups) == 1
     assert [row["created_at"][:4] for row in groups[0]] == ["2026", "2026"]
+
+
+def test_stats_extended(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    for amount in ("10", "20", "40", "50"):
+        cli.main(["add", amount, "Item"])
+    capsys.readouterr()
+    assert cli.main(["stats", "--extended", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data == {
+        "count": 4,
+        "total": 120.0,
+        "average": 30.0,
+        "largest": 50.0,
+        "smallest": 10.0,
+        "median": 30.0,
+    }
+    assert cli.main(["stats", "--json"]) == 0
+    assert "smallest" not in json.loads(capsys.readouterr().out)
+    assert cli.main(["stats", "--extended"]) == 0
+    out = capsys.readouterr().out
+    assert "Smallest: 10.00" in out and "Median:  30.00" in out

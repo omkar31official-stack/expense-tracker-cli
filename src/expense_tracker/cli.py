@@ -77,6 +77,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_stats.add_argument("--month", help="Only this month (YYYY-MM)")
     p_stats.add_argument("--year", type=int, help="Only this year (YYYY)")
     p_stats.add_argument("--category", help="Only this category")
+    p_stats.add_argument("--extended", action="store_true", help="Also show smallest and median")
     p_stats.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_report = sub.add_parser("report", help="Show a monthly report with category breakdown")
@@ -397,7 +398,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "stats":
-        s = store.stats(args.month, args.category, args.year)
+        s = store.stats(args.month, args.category, args.year, args.extended)
         if args.json:
             import json
 
@@ -407,6 +408,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Total:   {s['total']:.2f}")
         print(f"Average: {s['average']:.2f}")
         print(f"Largest: {s['largest']:.2f}")
+        if args.extended:
+            print(f"Smallest: {s['smallest']:.2f}")
+            print(f"Median:  {s['median']:.2f}")
         return 0
 
     if args.command == "top":

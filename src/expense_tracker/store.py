@@ -99,7 +99,13 @@ class ExpenseStore:
     def total(self) -> float:
         return round(sum(e.amount for e in self._load()), 2)
 
-    def stats(self, month: str | None = None, category: str | None = None, year: int | None = None) -> dict[str, float | int]:
+    def stats(
+        self,
+        month: str | None = None,
+        category: str | None = None,
+        year: int | None = None,
+        extended: bool = False,
+    ) -> dict[str, float | int]:
         """Return count, total, average and largest expense, optionally filtered."""
         expenses = self.in_month(month) if month else self._load()
         if year is not None:
@@ -108,10 +114,25 @@ class ExpenseStore:
         if category:
             expenses = [e for e in expenses if e.category == category]
         count = len(expenses)
-        total = round(sum(e.amount for e in expenses), 2)
+        amounts = sorted(e.amount for e in expenses)
+        total = round(sum(amounts), 2)
         average = round(total / count, 2) if count else 0.0
-        largest = max((e.amount for e in expenses), default=0.0)
-        return {"count": count, "total": total, "average": average, "largest": largest}
+        largest = max(amounts, default=0.0)
+        result: dict[str, float | int] = {
+            "count": count,
+            "total": total,
+            "average": average,
+            "largest": largest,
+        }
+        if extended:
+            if count:
+                mid = count // 2
+                median = amounts[mid] if count % 2 else (amounts[mid - 1] + amounts[mid]) / 2
+            else:
+                median = 0.0
+            result["smallest"] = min(amounts, default=0.0)
+            result["median"] = round(median, 2)
+        return result
 
     def top(self, n: int, month: str | None = None, category: str | None = None, year: int | None = None) -> list[Expense]:
         """Return the n largest expenses, biggest first, optionally filtered."""

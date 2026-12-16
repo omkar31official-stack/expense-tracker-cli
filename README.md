@@ -39,6 +39,9 @@ expense categories --year 2026
 # Show stats for one year
 expense stats --year 2026
 
+# Include smallest and median in stats
+expense stats --extended
+
 # Show the largest expenses in one year
 expense top -n 5 --year 2026
 
