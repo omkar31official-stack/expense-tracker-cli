@@ -198,6 +198,15 @@ class ExpenseStore:
         self._save(kept)
         return removed
 
+    def delete_year(self, year: int) -> int:
+        """Delete every expense in the given YYYY year. Returns the number removed."""
+        prefix = f"{year:04d}-"
+        expenses = self._load()
+        kept = [e for e in expenses if not e.created_at.startswith(prefix)]
+        removed = len(expenses) - len(kept)
+        self._save(kept)
+        return removed
+
     def delete_filtered(self, *, month: str | None = None, category: str | None = None) -> int:
         """Delete expenses matching a month and category. Returns the number removed."""
         expenses = self._load()

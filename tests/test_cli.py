@@ -930,3 +930,19 @@ def test_duplicates_sort(monkeypatch, tmp_path, capsys):
     assert cli.main(["duplicates", "--sort", "amount", "--json"]) == 0
     groups = json.loads(capsys.readouterr().out)
     assert [g[0]["description"] for g in groups] == ["Bus", "Tea"]
+
+
+def test_delete_year(monkeypatch, tmp_path, capsys):
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Old one", "--date", "2025-05-01"])
+    cli.main(["add", "20", "Old two", "--date", "2025-06-01"])
+    cli.main(["add", "30", "New", "--date", "2026-01-01"])
+    capsys.readouterr()
+    assert cli.main(["delete", "--year", "2025", "--dry-run"]) == 0
+    assert "Would delete 2 expense(s) in 2025" in capsys.readouterr().out
+    assert len(store.list()) == 3
+    assert cli.main(["delete", "--year", "2025"]) == 0
+    assert "Deleted 2 expense(s) in 2025" in capsys.readouterr().out
+    assert [e.description for e in store.list()] == ["New"]
+    assert cli.main(["delete", "--year", "2025", "--month", "2025-05"]) == 1
+    assert "use --year alone" in capsys.readouterr().err
