@@ -913,3 +913,20 @@ def test_edit_json(monkeypatch, tmp_path, capsys):
         "category": "drinks",
         "created_at": "2026-01-01T00:00:00+00:00",
     }
+
+
+def test_duplicates_sort(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    for _ in range(3):
+        cli.main(["add", "10", "Tea"])
+    for _ in range(2):
+        cli.main(["add", "50", "Bus"])
+    capsys.readouterr()
+    assert cli.main(["duplicates", "--sort", "count", "--json"]) == 0
+    groups = json.loads(capsys.readouterr().out)
+    assert [g[0]["description"] for g in groups] == ["Tea", "Bus"]
+    assert cli.main(["duplicates", "--sort", "amount", "--json"]) == 0
+    groups = json.loads(capsys.readouterr().out)
+    assert [g[0]["description"] for g in groups] == ["Bus", "Tea"]

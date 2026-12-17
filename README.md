@@ -97,6 +97,9 @@ expense duplicates --min-count 3
 # Show duplicates from one year
 expense duplicates --year 2026
 
+# Sort duplicate groups by number of copies
+expense duplicates --sort count
+
 # Find matching expenses sorted by category
 expense find tea --sort category
 
