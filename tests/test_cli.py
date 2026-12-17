@@ -831,3 +831,20 @@ def test_import_json_output(monkeypatch, tmp_path, capsys):
     data = json.loads(capsys.readouterr().out)
     assert data == {"path": str(csv_path), "count": 2, "dry_run": False}
     assert len(store.list()) == 2
+
+
+def test_list_offset(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "1", "One"])
+    cli.main(["add", "2", "Two"])
+    cli.main(["add", "3", "Three"])
+    capsys.readouterr()
+    assert cli.main(["list", "--offset", "1", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert [r["description"] for r in rows] == ["Two", "Three"]
+    assert cli.main(["list", "--offset", "1", "--limit", "1", "--json"]) == 0
+    assert [r["description"] for r in json.loads(capsys.readouterr().out)] == ["Two"]
+    assert cli.main(["list", "--offset", "-1"]) == 1
+    assert "must be >= 0" in capsys.readouterr().err

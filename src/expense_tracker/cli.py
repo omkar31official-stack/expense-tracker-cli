@@ -33,6 +33,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Sort order (default: date)",
     )
     p_list.add_argument("-n", "--limit", type=int, help="Only show the first N expenses")
+    p_list.add_argument("--offset", type=int, help="Skip the first N expenses")
     p_list.add_argument("--reverse", action="store_true", help="Reverse the order")
     p_list.add_argument("--min-amount", type=float, help="Only show amounts >= this")
     p_list.add_argument("--max-amount", type=float, help="Only show amounts <= this")
@@ -200,6 +201,11 @@ def main(argv: list[str] | None = None) -> int:
             expenses = sorted(expenses, key=lambda e: (e.category.lower(), e.created_at))
         if args.reverse:
             expenses = list(reversed(expenses))
+        if args.offset is not None:
+            if args.offset < 0:
+                print("error: --offset must be >= 0", file=sys.stderr)
+                return 1
+            expenses = expenses[args.offset :]
         if args.limit is not None:
             expenses = expenses[: args.limit]
         if not expenses:

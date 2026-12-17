@@ -30,6 +30,9 @@ expense list --category food
 # List only one year
 expense list --year 2026
 
+# Skip the first 10 expenses
+expense list --offset 10
+
 # Sort by category, then date
 expense list --sort category
 
