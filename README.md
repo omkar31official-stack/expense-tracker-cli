@@ -88,6 +88,9 @@ expense report --year 2026
 # Preview an edit without saving
 expense edit 1 --amount 12.50 --dry-run
 
+# Edit an expense and print the updated record as JSON
+expense edit 1 --amount 12.50 --json
+
 # Show only items repeated at least 3 times
 expense duplicates --min-count 3
 

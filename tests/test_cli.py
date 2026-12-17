@@ -897,3 +897,19 @@ def test_clear_json(monkeypatch, tmp_path, capsys):
     assert json.loads(capsys.readouterr().out) == {"would_clear": 2}
     assert cli.main(["clear", "--yes", "--json"]) == 0
     assert json.loads(capsys.readouterr().out) == {"cleared": 2}
+
+
+def test_edit_json(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee", "--category", "food", "--date", "2026-01-01"])
+    capsys.readouterr()
+    assert cli.main(["edit", "1", "--amount", "12.5", "--category", "drinks", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data == {
+        "amount": 12.5,
+        "description": "Coffee",
+        "category": "drinks",
+        "created_at": "2026-01-01T00:00:00+00:00",
+    }

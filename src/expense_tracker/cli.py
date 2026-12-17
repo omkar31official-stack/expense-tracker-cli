@@ -57,6 +57,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_edit.add_argument("--category", help="New category")
     p_edit.add_argument("--date", help="New date (YYYY-MM-DD)")
     p_edit.add_argument("--dry-run", action="store_true", help="Show the update without saving")
+    p_edit.add_argument("--json", action="store_true", help="Print the updated expense as JSON")
 
     p_summary = sub.add_parser("summary", help="Show total spent per month")
     p_summary.add_argument("--month", help="Only this month (YYYY-MM)")
@@ -314,6 +315,11 @@ def main(argv: list[str] | None = None) -> int:
         except IndexError as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 1
+        if args.json:
+            import json
+
+            print(json.dumps(updated.to_dict(), indent=2))
+            return 0
         print(f"Updated #{args.index}: {updated.description} ({updated.amount:.2f}) [{updated.category}]")
         return 0
 
