@@ -79,6 +79,9 @@ expense summary --category food
 # Monthly report for one category
 expense report --month 2026-01 --category food
 
+# Yearly report with monthly and category totals
+expense report --year 2026
+
 # Preview an edit without saving
 expense edit 1 --amount 12.50 --dry-run
 

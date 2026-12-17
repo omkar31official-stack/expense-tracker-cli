@@ -228,6 +228,25 @@ class ExpenseStore:
             "categories": dict(sorted(totals.items())),
         }
 
+    def yearly_report(self, year: int, category: str | None = None) -> dict:
+        """Return a summary for a year: count, total, monthly and category totals."""
+        prefix = f"{year:04d}-"
+        expenses = [e for e in self._load() if e.created_at.startswith(prefix)]
+        if category:
+            expenses = [e for e in expenses if e.category == category]
+        months: dict[str, float] = {}
+        categories: dict[str, float] = {}
+        for e in expenses:
+            months[e.created_at[:7]] = round(months.get(e.created_at[:7], 0.0) + e.amount, 2)
+            categories[e.category] = round(categories.get(e.category, 0.0) + e.amount, 2)
+        return {
+            "year": year,
+            "count": len(expenses),
+            "total": round(sum(e.amount for e in expenses), 2),
+            "months": dict(sorted(months.items())),
+            "categories": dict(sorted(categories.items())),
+        }
+
     def daily_totals(self, month: str, category: str | None = None) -> dict[str, float]:
         """Return total spent per day (YYYY-MM-DD) for the given month."""
         totals: dict[str, float] = {}

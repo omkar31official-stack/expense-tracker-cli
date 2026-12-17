@@ -861,3 +861,26 @@ def test_find_reverse(monkeypatch, tmp_path, capsys):
     assert cli.main(["find", "tea", "--sort", "amount", "--reverse", "--json"]) == 0
     rows = json.loads(capsys.readouterr().out)
     assert [r["amount"] for r in rows] == [10.0, 20.0, 30.0]
+
+
+def test_report_year(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Old", "--category", "food", "--date", "2025-12-31"])
+    cli.main(["add", "10", "Lunch", "--category", "food", "--date", "2026-01-05"])
+    cli.main(["add", "30", "Train", "--category", "travel", "--date", "2026-01-06"])
+    cli.main(["add", "20", "Dinner", "--category", "food", "--date", "2026-02-01"])
+    capsys.readouterr()
+    assert cli.main(["report", "--year", "2026", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "year": 2026,
+        "count": 3,
+        "total": 60.0,
+        "months": {"2026-01": 40.0, "2026-02": 20.0},
+        "categories": {"food": 30.0, "travel": 30.0},
+    }
+    assert cli.main(["report", "--year", "2026", "--category", "food", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["count"] == 2 and data["months"] == {"2026-01": 10.0, "2026-02": 20.0}
+    assert cli.main(["report", "--year", "2026", "--month", "2026-01"]) == 1

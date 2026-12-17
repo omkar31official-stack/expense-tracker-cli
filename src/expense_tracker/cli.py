@@ -84,6 +84,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_report = sub.add_parser("report", help="Show a monthly report with category breakdown")
     p_report.add_argument("--month", help="Month in YYYY-MM (default: current month)")
+    p_report.add_argument("--year", type=int, help="Whole year (YYYY)")
     p_report.add_argument("--category", help="Only this category")
     p_report.add_argument("--json", action="store_true", help="Print as JSON")
 
@@ -452,6 +453,22 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "report":
+        if args.year is not None and args.month:
+            print("error: use --month or --year, not both", file=sys.stderr)
+            return 1
+        if args.year is not None:
+            r = store.yearly_report(args.year, args.category)
+            if args.json:
+                import json
+
+                print(json.dumps(r, indent=2))
+                return 0
+            print(f"Report for {r['year']}: {r['count']} expense(s), total {r['total']:.2f}")
+            for month, total in r["months"].items():
+                print(f"  {month:15} {total:8.2f}")
+            for category, total in r["categories"].items():
+                print(f"  {category:15} {total:8.2f}")
+            return 0
         month = args.month or datetime.now(timezone.utc).strftime("%Y-%m")
         r = store.report(month, args.category)
         if args.json:
