@@ -884,3 +884,16 @@ def test_report_year(monkeypatch, tmp_path, capsys):
     data = json.loads(capsys.readouterr().out)
     assert data["count"] == 2 and data["months"] == {"2026-01": 10.0, "2026-02": 20.0}
     assert cli.main(["report", "--year", "2026", "--month", "2026-01"]) == 1
+
+
+def test_clear_json(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee"])
+    cli.main(["add", "5", "Bus"])
+    capsys.readouterr()
+    assert cli.main(["clear", "--dry-run", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"would_clear": 2}
+    assert cli.main(["clear", "--yes", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"cleared": 2}

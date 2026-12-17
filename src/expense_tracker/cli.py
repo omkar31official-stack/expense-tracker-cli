@@ -110,6 +110,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_clear = sub.add_parser("clear", help="Delete all expenses")
     p_clear.add_argument("--yes", action="store_true", help="Confirm deletion")
     p_clear.add_argument("--dry-run", action="store_true", help="Show how many expenses would be cleared")
+    p_clear.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_top = sub.add_parser("top", help="Show the largest expenses")
     p_top.add_argument("-n", type=int, default=5, help="How many to show (default 5)")
@@ -584,12 +585,22 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "clear":
         if args.dry_run:
             count = len(store.list())
+            if args.json:
+                import json
+
+                print(json.dumps({"would_clear": count}, indent=2))
+                return 0
             print(f"Would clear {count} expense(s)")
             return 0
         if not args.yes:
             print("refusing to clear without --yes", file=sys.stderr)
             return 1
         removed = store.clear()
+        if args.json:
+            import json
+
+            print(json.dumps({"cleared": removed}, indent=2))
+            return 0
         print(f"Cleared {removed} expense(s)")
         return 0
 

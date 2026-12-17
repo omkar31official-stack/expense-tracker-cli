@@ -73,6 +73,9 @@ expense budget --list
 # Preview clearing all expenses
 expense clear --dry-run
 
+# Clear all expenses and print the result as JSON
+expense clear --yes --json
+
 # Monthly summary for one category
 expense summary --category food
 
