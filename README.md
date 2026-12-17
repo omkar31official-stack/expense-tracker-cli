@@ -94,6 +94,9 @@ expense find tea --sort category
 # Find matching expenses from one year
 expense find tea --year 2026
 
+# Reverse the find results
+expense find tea --sort amount --reverse
+
 # Show total spent
 expense total
 

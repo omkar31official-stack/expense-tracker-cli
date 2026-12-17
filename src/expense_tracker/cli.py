@@ -130,6 +130,7 @@ def build_parser() -> argparse.ArgumentParser:
         default="date",
         help="Sort order (default: date)",
     )
+    p_find.add_argument("--reverse", action="store_true", help="Reverse the order")
     p_find.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_export = sub.add_parser("export", help="Export expenses to a CSV file")
@@ -409,6 +410,8 @@ def main(argv: list[str] | None = None) -> int:
             matches = sorted(matches, key=lambda e: (e.category.lower(), e.created_at))
         else:
             matches = sorted(matches, key=lambda e: e.created_at)
+        if args.reverse:
+            matches = list(reversed(matches))
         if not matches:
             print("No matching expenses.")
             return 0
