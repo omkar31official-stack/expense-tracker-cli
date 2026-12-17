@@ -112,6 +112,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_budget.add_argument("--month", help="Month in YYYY-MM (default: current month)")
     p_budget.add_argument("--clear", action="store_true", help="Remove the budget for the month")
     p_budget.add_argument("--list", action="store_true", help="Show every configured budget")
+    p_budget.add_argument("--copy-from", help="Copy the budget from this month (YYYY-MM)")
     p_budget.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_clear = sub.add_parser("clear", help="Delete all expenses")
@@ -543,6 +544,27 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "budget":
         month = args.month or datetime.now(timezone.utc).strftime("%Y-%m")
+        if args.copy_from:
+            if args.amount is not None or args.clear or args.list:
+                print("error: use --copy-from alone with --month", file=sys.stderr)
+                return 1
+            source = store.get_budget(args.copy_from)
+            if source is None:
+                print(f"No budget set for {args.copy_from}.", file=sys.stderr)
+                return 1
+            store.set_budget(month, source)
+            if args.json:
+                import json
+
+                print(
+                    json.dumps(
+                        {"month": month, "budget": source, "copied_from": args.copy_from},
+                        indent=2,
+                    )
+                )
+                return 0
+            print(f"Copied budget {source:.2f} from {args.copy_from} to {month}")
+            return 0
         if args.list:
             if args.amount is not None or args.clear:
                 print("error: use --list alone", file=sys.stderr)

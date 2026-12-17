@@ -946,3 +946,22 @@ def test_delete_year(monkeypatch, tmp_path, capsys):
     assert [e.description for e in store.list()] == ["New"]
     assert cli.main(["delete", "--year", "2025", "--month", "2025-05"]) == 1
     assert "use --year alone" in capsys.readouterr().err
+
+
+def test_budget_copy_from(monkeypatch, tmp_path, capsys):
+    import json
+
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    store.set_budget("2026-01", 100.0)
+    capsys.readouterr()
+    assert cli.main(["budget", "--month", "2026-02", "--copy-from", "2026-01", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "month": "2026-02",
+        "budget": 100.0,
+        "copied_from": "2026-01",
+    }
+    assert store.get_budget("2026-02") == 100.0
+    assert cli.main(["budget", "--month", "2026-03", "--copy-from", "2025-01"]) == 1
+    assert "No budget set for 2025-01" in capsys.readouterr().err
+    assert cli.main(["budget", "--month", "2026-03", "--copy-from", "2026-01", "--clear"]) == 1
+    assert "copy-from alone" in capsys.readouterr().err

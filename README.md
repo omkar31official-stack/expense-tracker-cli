@@ -74,6 +74,9 @@ expense delete --year 2025
 # Show every configured monthly budget
 expense budget --list
 
+# Copy last month's budget to this month
+expense budget --month 2026-02 --copy-from 2026-01
+
 # Preview clearing all expenses
 expense clear --dry-run
 
