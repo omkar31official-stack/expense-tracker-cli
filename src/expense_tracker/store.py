@@ -312,6 +312,17 @@ class ExpenseStore:
             totals[e.category] = round(totals.get(e.category, 0.0) + e.amount, 2)
         return dict(sorted(totals.items()))
 
+    def category_counts(self, month: str | None = None, year: int | None = None) -> dict[str, int]:
+        """Return number of expenses per category, sorted by category name."""
+        counts: dict[str, int] = {}
+        expenses = self.in_month(month) if month else self._load()
+        if year is not None:
+            prefix = f"{year:04d}-"
+            expenses = [e for e in expenses if e.created_at.startswith(prefix)]
+        for e in expenses:
+            counts[e.category] = counts.get(e.category, 0) + 1
+        return dict(sorted(counts.items()))
+
     def find(self, query: str) -> list[Expense]:
         """Return expenses whose description contains query (case-insensitive)."""
         q = query.lower()

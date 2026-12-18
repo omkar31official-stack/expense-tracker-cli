@@ -1040,3 +1040,18 @@ def test_find_offset(monkeypatch, tmp_path, capsys):
     assert [r["amount"] for r in json.loads(capsys.readouterr().out)] == [20.0]
     assert cli.main(["find", "tea", "--offset", "-1"]) == 1
     assert "must be >= 0" in capsys.readouterr().err
+
+
+def test_categories_sort_count(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Food one", "--category", "food"])
+    cli.main(["add", "10", "Food two", "--category", "food"])
+    cli.main(["add", "10", "Food three", "--category", "food"])
+    cli.main(["add", "100", "Flight", "--category", "travel"])
+    capsys.readouterr()
+    assert cli.main(["categories", "--sort", "count", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert list(data) == ["food", "travel"]
+    assert data == {"food": 30.0, "travel": 100.0}

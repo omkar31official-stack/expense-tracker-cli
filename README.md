@@ -45,6 +45,9 @@ expense duplicates --category food
 # Show category totals for one year
 expense categories --year 2026
 
+# Sort categories by number of expenses
+expense categories --sort count
+
 # Show stats for one year
 expense stats --year 2026
 
