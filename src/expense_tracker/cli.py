@@ -98,6 +98,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_daily = sub.add_parser("daily", help="Show total spent per day for a month")
     p_daily.add_argument("--month", help="Month in YYYY-MM (default: current month)")
+    p_daily.add_argument("--year", type=int, help="Whole year (YYYY)")
     p_daily.add_argument("--category", help="Only this category")
     p_daily.add_argument("--json", action="store_true", help="Print as JSON")
 
@@ -518,8 +519,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "daily":
-        month = args.month or datetime.now(timezone.utc).strftime("%Y-%m")
-        totals = store.daily_totals(month, args.category)
+        if args.year is not None and args.month:
+            print("error: use --month or --year, not both", file=sys.stderr)
+            return 1
+        if args.year is not None:
+            totals = store.daily_totals_year(args.year, args.category)
+        else:
+            month = args.month or datetime.now(timezone.utc).strftime("%Y-%m")
+            totals = store.daily_totals(month, args.category)
         if not totals:
             print("No expenses yet.")
             return 0

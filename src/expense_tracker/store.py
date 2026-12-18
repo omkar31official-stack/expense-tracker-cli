@@ -267,6 +267,18 @@ class ExpenseStore:
             totals[day] = round(totals.get(day, 0.0) + e.amount, 2)
         return dict(sorted(totals.items()))
 
+    def daily_totals_year(self, year: int, category: str | None = None) -> dict[str, float]:
+        """Return total spent per day (YYYY-MM-DD) for the given year."""
+        prefix = f"{year:04d}-"
+        totals: dict[str, float] = {}
+        expenses = [e for e in self._load() if e.created_at.startswith(prefix)]
+        if category:
+            expenses = [e for e in expenses if e.category == category]
+        for e in expenses:
+            day = e.created_at[:10]
+            totals[day] = round(totals.get(day, 0.0) + e.amount, 2)
+        return dict(sorted(totals.items()))
+
     def duplicates(
         self,
         month: str | None = None,

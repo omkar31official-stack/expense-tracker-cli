@@ -992,3 +992,22 @@ def test_top_reverse(monkeypatch, tmp_path, capsys):
     assert cli.main(["top", "-n", "2", "--reverse", "--json"]) == 0
     rows = json.loads(capsys.readouterr().out)
     assert [r["amount"] for r in rows] == [20.0, 30.0]
+
+
+def test_daily_year(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Old", "--category", "food", "--date", "2025-12-31"])
+    cli.main(["add", "10", "Lunch", "--category", "food", "--date", "2026-01-05"])
+    cli.main(["add", "5", "Coffee", "--category", "food", "--date", "2026-01-05"])
+    cli.main(["add", "30", "Train", "--category", "travel", "--date", "2026-02-01"])
+    capsys.readouterr()
+    assert cli.main(["daily", "--year", "2026", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "2026-01-05": 15.0,
+        "2026-02-01": 30.0,
+    }
+    assert cli.main(["daily", "--year", "2026", "--category", "food", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"2026-01-05": 15.0}
+    assert cli.main(["daily", "--year", "2026", "--month", "2026-01"]) == 1

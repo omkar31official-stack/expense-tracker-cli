@@ -74,6 +74,9 @@ expense delete --month 2026-01 --category food
 expense delete --year 2025 --dry-run
 expense delete --year 2025
 
+# Show daily totals for a whole year
+expense daily --year 2026
+
 # Show every configured monthly budget
 expense budget --list
 
