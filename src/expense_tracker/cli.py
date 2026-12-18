@@ -64,6 +64,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_summary.add_argument("--month", help="Only this month (YYYY-MM)")
     p_summary.add_argument("--year", type=int, help="Only this year (YYYY)")
     p_summary.add_argument("--category", help="Only this category")
+    p_summary.add_argument(
+        "--sort",
+        choices=["month", "total"],
+        default="month",
+        help="Sort by month or total spent (default: month)",
+    )
     p_summary.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_categories = sub.add_parser("categories", help="Show total spent per category")
@@ -365,6 +371,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.year:
             prefix = f"{args.year:04d}-"
             summary = {m: t for m, t in summary.items() if m.startswith(prefix)}
+        if args.sort == "total":
+            summary = dict(sorted(summary.items(), key=lambda item: (-item[1], item[0])))
         if not summary:
             print("No expenses yet.")
             return 0

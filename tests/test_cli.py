@@ -965,3 +965,17 @@ def test_budget_copy_from(monkeypatch, tmp_path, capsys):
     assert "No budget set for 2025-01" in capsys.readouterr().err
     assert cli.main(["budget", "--month", "2026-03", "--copy-from", "2026-01", "--clear"]) == 1
     assert "copy-from alone" in capsys.readouterr().err
+
+
+def test_summary_sort_total(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Jan", "--date", "2026-01-01"])
+    cli.main(["add", "50", "Feb", "--date", "2026-02-01"])
+    cli.main(["add", "30", "Mar", "--date", "2026-03-01"])
+    capsys.readouterr()
+    assert cli.main(["summary", "--sort", "total", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert list(data) == ["2026-02", "2026-03", "2026-01"]
+    assert data == {"2026-02": 50.0, "2026-03": 30.0, "2026-01": 10.0}

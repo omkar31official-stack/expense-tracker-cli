@@ -86,6 +86,9 @@ expense clear --yes --json
 # Monthly summary for one category
 expense summary --category food
 
+# Sort monthly summary by total spent
+expense summary --sort total
+
 # Monthly report for one category
 expense report --month 2026-01 --category food
 
