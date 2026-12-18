@@ -21,6 +21,9 @@ expense add 12.50 "Lunch" --category food --json
 # Import a CSV and print the result as JSON
 expense import backup.csv --json
 
+# Import a CSV, skipping rows that cannot be parsed
+expense import backup.csv --skip-invalid
+
 # List all expenses (numbered)
 expense list
 

@@ -1055,3 +1055,23 @@ def test_categories_sort_count(monkeypatch, tmp_path, capsys):
     data = json.loads(capsys.readouterr().out)
     assert list(data) == ["food", "travel"]
     assert data == {"food": 30.0, "travel": 100.0}
+
+
+def test_import_skip_invalid(monkeypatch, tmp_path, capsys):
+    import pytest
+
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    csv_path = tmp_path / "bad.csv"
+    csv_path.write_text(
+        "created_at,amount,category,description\n"
+        "2026-01-01T00:00:00+00:00,10,food,Tea\n"
+        "2026-01-02T00:00:00+00:00,oops,food,Bad\n"
+        "2026-01-03T00:00:00+00:00,5,travel,Bus\n",
+        encoding="utf-8",
+    )
+    capsys.readouterr()
+    assert cli.main(["import", str(csv_path), "--skip-invalid"]) == 0
+    assert "Imported 2 expense(s)" in capsys.readouterr().out
+    assert [e.description for e in store.list()] == ["Tea", "Bus"]
+    with pytest.raises(ValueError):
+        store.import_csv(csv_path)

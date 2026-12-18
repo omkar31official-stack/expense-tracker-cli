@@ -163,6 +163,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_import.add_argument("path", help="Source CSV path")
     p_import.add_argument("--dry-run", action="store_true", help="Check the file without saving")
     p_import.add_argument("--skip-duplicates", action="store_true", help="Skip rows already in the store")
+    p_import.add_argument("--skip-invalid", action="store_true", help="Skip rows that cannot be parsed")
     p_import.add_argument("--json", action="store_true", help="Print import result as JSON")
 
     return parser
@@ -402,7 +403,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "import":
-        count = store.import_csv(args.path, dry_run=args.dry_run, skip_duplicates=args.skip_duplicates)
+        count = store.import_csv(
+            args.path,
+            dry_run=args.dry_run,
+            skip_duplicates=args.skip_duplicates,
+            skip_invalid=args.skip_invalid,
+        )
         if args.json:
             import json
 

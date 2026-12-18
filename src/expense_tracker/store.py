@@ -352,7 +352,13 @@ class ExpenseStore:
                 writer.writerow([e.created_at, e.amount, e.category, e.description])
         return len(expenses)
 
-    def import_csv(self, path: Path | str, dry_run: bool = False, skip_duplicates: bool = False) -> int:
+    def import_csv(
+        self,
+        path: Path | str,
+        dry_run: bool = False,
+        skip_duplicates: bool = False,
+        skip_invalid: bool = False,
+    ) -> int:
         """Import expenses from a CSV file. Returns the number of rows imported."""
         import csv
 
@@ -363,12 +369,17 @@ class ExpenseStore:
         with open(path, newline="", encoding="utf-8") as fh:
             reader = csv.DictReader(fh)
             for row in reader:
-                expense = Expense(
-                    amount=float(row["amount"]),
-                    description=row["description"],
-                    category=row.get("category") or "uncategorized",
-                    created_at=row.get("created_at") or "",
-                )
+                try:
+                    expense = Expense(
+                        amount=float(row["amount"]),
+                        description=row["description"],
+                        category=row.get("category") or "uncategorized",
+                        created_at=row.get("created_at") or "",
+                    )
+                except (AttributeError, KeyError, TypeError, ValueError):
+                    if skip_invalid:
+                        continue
+                    raise
                 key = (expense.created_at, expense.amount, expense.description.lower())
                 if skip_duplicates and key in seen:
                     continue
