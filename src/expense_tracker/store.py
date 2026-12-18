@@ -352,6 +352,15 @@ class ExpenseStore:
                 writer.writerow([e.created_at, e.amount, e.category, e.description])
         return len(expenses)
 
+    def export_json(self, path: Path | str, expenses: list[Expense] | None = None) -> int:
+        """Write expenses to a JSON file. Returns the number of rows."""
+        if expenses is None:
+            expenses = self._load()
+        payload = [e.to_dict() for e in expenses]
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(payload, indent=2))
+        return len(expenses)
+
     def import_csv(
         self,
         path: Path | str,

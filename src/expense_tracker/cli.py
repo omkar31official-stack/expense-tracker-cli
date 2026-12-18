@@ -160,6 +160,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_export.add_argument("--month", help="Only this month (YYYY-MM)")
     p_export.add_argument("--year", type=int, help="Only this year (YYYY)")
     p_export.add_argument("--category", help="Only this category")
+    p_export.add_argument(
+        "--format",
+        choices=["csv", "json"],
+        default="csv",
+        help="Output format (default: csv)",
+    )
 
     p_import = sub.add_parser("import", help="Import expenses from a CSV file")
     p_import.add_argument("path", help="Source CSV path")
@@ -404,7 +410,10 @@ def main(argv: list[str] | None = None) -> int:
             expenses = [e for e in expenses if e.created_at[:4] == f"{args.year:04d}"]
         if args.category:
             expenses = [e for e in expenses if e.category == args.category]
-        count = store.export_csv(args.path, expenses)
+        if args.format == "json":
+            count = store.export_json(args.path, expenses)
+        else:
+            count = store.export_csv(args.path, expenses)
         print(f"Exported {count} expense(s) to {args.path}")
         return 0
 

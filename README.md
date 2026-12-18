@@ -66,6 +66,9 @@ expense top -n 5 --reverse
 # Export only one year to CSV
 expense export out.csv --year 2026
 
+# Export to JSON instead of CSV
+expense export backup.json --format json
+
 # Delete an expense by its position from 'list'
 expense delete 2
 

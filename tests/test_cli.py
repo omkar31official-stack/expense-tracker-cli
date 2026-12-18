@@ -1087,3 +1087,24 @@ def test_total_amount_range(monkeypatch, tmp_path, capsys):
     capsys.readouterr()
     assert cli.main(["total", "--min-amount", "10", "--max-amount", "20", "--json"]) == 0
     assert json.loads(capsys.readouterr().out) == {"total": 15.0}
+
+
+def test_export_json_format(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Old", "--category", "food", "--date", "2025-12-31"])
+    cli.main(["add", "20", "New", "--category", "travel", "--date", "2026-01-01"])
+    capsys.readouterr()
+    out = tmp_path / "out.json"
+    assert cli.main(["export", str(out), "--format", "json", "--year", "2026"]) == 0
+    assert "Exported 1 expense(s)" in capsys.readouterr().out
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert data == [
+        {
+            "amount": 20.0,
+            "description": "New",
+            "category": "travel",
+            "created_at": "2026-01-01T00:00:00+00:00",
+        }
+    ]
