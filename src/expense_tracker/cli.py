@@ -42,6 +42,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_total.add_argument("--month", help="Only this month (YYYY-MM)")
     p_total.add_argument("--year", type=int, help="Only this year (YYYY)")
     p_total.add_argument("--category", help="Only this category")
+    p_total.add_argument("--min-amount", type=float, help="Only include amounts >= this")
+    p_total.add_argument("--max-amount", type=float, help="Only include amounts <= this")
     p_total.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_del = sub.add_parser("delete", help="Delete an expense by its position")
@@ -360,6 +362,10 @@ def main(argv: list[str] | None = None) -> int:
             expenses = [e for e in expenses if e.created_at[:4] == f"{args.year:04d}"]
         if args.category:
             expenses = [e for e in expenses if e.category == args.category]
+        if args.min_amount is not None:
+            expenses = [e for e in expenses if e.amount >= args.min_amount]
+        if args.max_amount is not None:
+            expenses = [e for e in expenses if e.amount <= args.max_amount]
         total = round(sum(e.amount for e in expenses), 2)
         if args.json:
             import json

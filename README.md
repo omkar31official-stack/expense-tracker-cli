@@ -143,6 +143,9 @@ expense total
 # Show total spent in one year
 expense total --year 2026
 
+# Show total spent on amounts between 10 and 50
+expense total --min-amount 10 --max-amount 50
+
 # Show total spent per month
 expense summary
 ```

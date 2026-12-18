@@ -1075,3 +1075,15 @@ def test_import_skip_invalid(monkeypatch, tmp_path, capsys):
     assert [e.description for e in store.list()] == ["Tea", "Bus"]
     with pytest.raises(ValueError):
         store.import_csv(csv_path)
+
+
+def test_total_amount_range(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "5", "Small"])
+    cli.main(["add", "15", "Mid"])
+    cli.main(["add", "50", "Big"])
+    capsys.readouterr()
+    assert cli.main(["total", "--min-amount", "10", "--max-amount", "20", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"total": 15.0}
