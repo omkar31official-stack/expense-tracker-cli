@@ -1026,3 +1026,17 @@ def test_find_limit(monkeypatch, tmp_path, capsys):
     assert [r["amount"] for r in rows] == [10.0, 20.0]
     assert cli.main(["find", "tea", "--limit", "-1"]) == 1
     assert "must be >= 0" in capsys.readouterr().err
+
+
+def test_find_offset(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Tea", "--date", "2026-01-01"])
+    cli.main(["add", "20", "Tea", "--date", "2026-01-02"])
+    cli.main(["add", "30", "Tea", "--date", "2026-01-03"])
+    capsys.readouterr()
+    assert cli.main(["find", "tea", "--offset", "1", "--limit", "1", "--json"]) == 0
+    assert [r["amount"] for r in json.loads(capsys.readouterr().out)] == [20.0]
+    assert cli.main(["find", "tea", "--offset", "-1"]) == 1
+    assert "must be >= 0" in capsys.readouterr().err

@@ -128,6 +128,9 @@ expense find tea --sort amount --reverse
 # Show only the first 5 matches
 expense find tea -n 5
 
+# Skip the first 5 matches
+expense find tea --offset 5
+
 # Show total spent
 expense total
 
