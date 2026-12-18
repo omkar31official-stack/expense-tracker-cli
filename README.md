@@ -54,6 +54,9 @@ expense stats --extended
 # Show the largest expenses in one year
 expense top -n 5 --year 2026
 
+# Show the smallest of the top expenses first
+expense top -n 5 --reverse
+
 # Export only one year to CSV
 expense export out.csv --year 2026
 

@@ -979,3 +979,16 @@ def test_summary_sort_total(monkeypatch, tmp_path, capsys):
     data = json.loads(capsys.readouterr().out)
     assert list(data) == ["2026-02", "2026-03", "2026-01"]
     assert data == {"2026-02": 50.0, "2026-03": 30.0, "2026-01": 10.0}
+
+
+def test_top_reverse(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Small"])
+    cli.main(["add", "30", "Big"])
+    cli.main(["add", "20", "Mid"])
+    capsys.readouterr()
+    assert cli.main(["top", "-n", "2", "--reverse", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert [r["amount"] for r in rows] == [20.0, 30.0]

@@ -131,6 +131,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_top.add_argument("--month", help="Only this month (YYYY-MM)")
     p_top.add_argument("--year", type=int, help="Only this year (YYYY)")
     p_top.add_argument("--category", help="Only this category")
+    p_top.add_argument("--reverse", action="store_true", help="Show smallest first")
     p_top.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_find = sub.add_parser("find", help="Find expenses by description text")
@@ -476,6 +477,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "top":
         items = store.top(args.n, args.month, args.category, args.year)
+        if args.reverse:
+            items = list(reversed(items))
         if args.json:
             import json
 
