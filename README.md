@@ -125,6 +125,9 @@ expense find tea --year 2026
 # Reverse the find results
 expense find tea --sort amount --reverse
 
+# Show only the first 5 matches
+expense find tea -n 5
+
 # Show total spent
 expense total
 

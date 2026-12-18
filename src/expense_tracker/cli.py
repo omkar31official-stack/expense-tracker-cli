@@ -149,6 +149,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Sort order (default: date)",
     )
     p_find.add_argument("--reverse", action="store_true", help="Reverse the order")
+    p_find.add_argument("-n", "--limit", type=int, help="Only show the first N matches")
     p_find.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_export = sub.add_parser("export", help="Export expenses to a CSV file")
@@ -448,6 +449,11 @@ def main(argv: list[str] | None = None) -> int:
             matches = sorted(matches, key=lambda e: e.created_at)
         if args.reverse:
             matches = list(reversed(matches))
+        if args.limit is not None:
+            if args.limit < 0:
+                print("error: --limit must be >= 0", file=sys.stderr)
+                return 1
+            matches = matches[: args.limit]
         if not matches:
             print("No matching expenses.")
             return 0

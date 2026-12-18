@@ -1011,3 +1011,18 @@ def test_daily_year(monkeypatch, tmp_path, capsys):
     assert cli.main(["daily", "--year", "2026", "--category", "food", "--json"]) == 0
     assert json.loads(capsys.readouterr().out) == {"2026-01-05": 15.0}
     assert cli.main(["daily", "--year", "2026", "--month", "2026-01"]) == 1
+
+
+def test_find_limit(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Tea", "--date", "2026-01-01"])
+    cli.main(["add", "20", "Tea", "--date", "2026-01-02"])
+    cli.main(["add", "30", "Tea", "--date", "2026-01-03"])
+    capsys.readouterr()
+    assert cli.main(["find", "tea", "--limit", "2", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert [r["amount"] for r in rows] == [10.0, 20.0]
+    assert cli.main(["find", "tea", "--limit", "-1"]) == 1
+    assert "must be >= 0" in capsys.readouterr().err
