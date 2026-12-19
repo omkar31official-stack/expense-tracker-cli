@@ -1177,3 +1177,11 @@ def test_delete_json(monkeypatch, tmp_path, capsys):
     assert json.loads(capsys.readouterr().out) == {"would_delete": 0, "month": "2026-01"}
     assert cli.main(["delete", "--year", "2026", "--json"]) == 0
     assert json.loads(capsys.readouterr().out) == {"deleted": 0, "year": 2026}
+
+
+def test_list_limit_validation(monkeypatch, tmp_path, capsys):
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee"])
+    capsys.readouterr()
+    assert cli.main(["list", "--limit", "-1"]) == 1
+    assert "--limit must be >= 0" in capsys.readouterr().err

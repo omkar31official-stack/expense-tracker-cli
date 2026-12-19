@@ -245,6 +245,9 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
             expenses = expenses[args.offset :]
         if args.limit is not None:
+            if args.limit < 0:
+                print("error: --limit must be >= 0", file=sys.stderr)
+                return 1
             expenses = expenses[: args.limit]
         if not expenses:
             print("No expenses yet.")
