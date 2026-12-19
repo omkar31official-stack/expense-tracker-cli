@@ -52,6 +52,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_del.add_argument("--month", help="Delete every expense in this month (YYYY-MM)")
     p_del.add_argument("--year", type=int, help="Delete every expense in this year (YYYY)")
     p_del.add_argument("--dry-run", action="store_true", help="Show what would be deleted")
+    p_del.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_edit = sub.add_parser("edit", help="Edit an expense by its position")
     p_edit.add_argument("index", type=int, help="1-based position from 'list'")
@@ -264,9 +265,19 @@ def main(argv: list[str] | None = None) -> int:
         if args.year is not None:
             if args.dry_run:
                 count = len([e for e in store.list() if e.created_at[:4] == f"{args.year:04d}"])
+                if args.json:
+                    import json
+
+                    print(json.dumps({"would_delete": count, "year": args.year}, indent=2))
+                    return 0
                 print(f"Would delete {count} expense(s) in {args.year}")
                 return 0
             removed = store.delete_year(args.year)
+            if args.json:
+                import json
+
+                print(json.dumps({"deleted": removed, "year": args.year}, indent=2))
+                return 0
             print(f"Deleted {removed} expense(s) in {args.year}")
             return 0
         if args.category and args.month:
@@ -276,12 +287,40 @@ def main(argv: list[str] | None = None) -> int:
                 if e.created_at[:7] == args.month and e.category == args.category
             ]
             if args.dry_run:
+                if args.json:
+                    import json
+
+                    print(
+                        json.dumps(
+                            {
+                                "would_delete": len(matches),
+                                "month": args.month,
+                                "category": args.category,
+                            },
+                            indent=2,
+                        )
+                    )
+                    return 0
                 print(
                     f"Would delete {len(matches)} expense(s) in category "
                     f"'{args.category}' for {args.month}"
                 )
                 return 0
             removed = store.delete_filtered(month=args.month, category=args.category)
+            if args.json:
+                import json
+
+                print(
+                    json.dumps(
+                        {
+                            "deleted": removed,
+                            "month": args.month,
+                            "category": args.category,
+                        },
+                        indent=2,
+                    )
+                )
+                return 0
             print(
                 f"Deleted {removed} expense(s) in category "
                 f"'{args.category}' for {args.month}"
@@ -290,17 +329,45 @@ def main(argv: list[str] | None = None) -> int:
         if args.month:
             if args.dry_run:
                 count = len([e for e in store.list() if e.created_at[:7] == args.month])
+                if args.json:
+                    import json
+
+                    print(json.dumps({"would_delete": count, "month": args.month}, indent=2))
+                    return 0
                 print(f"Would delete {count} expense(s) in {args.month}")
                 return 0
             removed = store.delete_month(args.month)
+            if args.json:
+                import json
+
+                print(json.dumps({"deleted": removed, "month": args.month}, indent=2))
+                return 0
             print(f"Deleted {removed} expense(s) in {args.month}")
             return 0
         if args.category:
             if args.dry_run:
                 count = len(store.by_category(args.category))
+                if args.json:
+                    import json
+
+                    print(
+                        json.dumps(
+                            {"would_delete": count, "category": args.category}, indent=2
+                        )
+                    )
+                    return 0
                 print(f"Would delete {count} expense(s) in category '{args.category}'")
                 return 0
             removed = store.delete_category(args.category)
+            if args.json:
+                import json
+
+                print(
+                    json.dumps(
+                        {"deleted": removed, "category": args.category}, indent=2
+                    )
+                )
+                return 0
             print(f"Deleted {removed} expense(s) in category '{args.category}'")
             return 0
         if args.index is None:
@@ -312,6 +379,11 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"error: no expense at position {args.index}", file=sys.stderr)
                 return 1
             expense = expenses[args.index - 1]
+            if args.json:
+                import json
+
+                print(json.dumps({"would_delete": expense.to_dict()}, indent=2))
+                return 0
             print(f"Would delete: {expense.description} ({expense.amount:.2f})")
             return 0
         try:
@@ -319,6 +391,11 @@ def main(argv: list[str] | None = None) -> int:
         except IndexError as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 1
+        if args.json:
+            import json
+
+            print(json.dumps(removed.to_dict(), indent=2))
+            return 0
         print(f"Deleted: {removed.description} ({removed.amount:.2f})")
         return 0
 

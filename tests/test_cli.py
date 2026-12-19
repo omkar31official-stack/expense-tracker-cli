@@ -1156,3 +1156,24 @@ def test_budget_list_year(monkeypatch, tmp_path, capsys):
     assert list(data) == ["2026-01", "2026-02"]
     assert cli.main(["budget", "--year", "2026"]) == 1
     assert "use --year with --list" in capsys.readouterr().err
+
+
+def test_delete_json(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee", "--category", "food", "--date", "2026-01-05"])
+    cli.main(["add", "5", "Bus", "--category", "travel", "--date", "2026-01-06"])
+    capsys.readouterr()
+    assert cli.main(["delete", "1", "--dry-run", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["would_delete"]["description"] == "Coffee"
+    assert cli.main(["delete", "1", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["description"] == "Coffee" and data["amount"] == 10.0
+    assert cli.main(["delete", "--category", "travel", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"deleted": 1, "category": "travel"}
+    assert cli.main(["delete", "--month", "2026-01", "--dry-run", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"would_delete": 0, "month": "2026-01"}
+    assert cli.main(["delete", "--year", "2026", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"deleted": 0, "year": 2026}
