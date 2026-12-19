@@ -24,6 +24,9 @@ expense import backup.csv --json
 # Import a CSV, skipping rows that cannot be parsed
 expense import backup.csv --skip-invalid
 
+# Import a JSON backup
+expense import backup.json --format json
+
 # List all expenses (numbered)
 expense list
 

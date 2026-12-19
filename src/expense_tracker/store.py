@@ -397,3 +397,34 @@ class ExpenseStore:
                 seen.add(key)
                 added += 1
         return added
+
+    def import_json(
+        self,
+        path: Path | str,
+        dry_run: bool = False,
+        skip_duplicates: bool = False,
+        skip_invalid: bool = False,
+    ) -> int:
+        """Import expenses from a JSON file. Returns the number of rows imported."""
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        if not isinstance(data, list):
+            raise ValueError("JSON import expects a list of expenses")
+        seen = {
+            (e.created_at, e.amount, e.description.lower()) for e in self._load()
+        } if skip_duplicates else set()
+        added = 0
+        for item in data:
+            try:
+                expense = Expense.from_dict(item)
+            except (AttributeError, KeyError, TypeError, ValueError):
+                if skip_invalid:
+                    continue
+                raise
+            key = (expense.created_at, expense.amount, expense.description.lower())
+            if skip_duplicates and key in seen:
+                continue
+            if not dry_run:
+                self.add(expense)
+            seen.add(key)
+            added += 1
+        return added

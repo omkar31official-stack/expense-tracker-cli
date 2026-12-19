@@ -1108,3 +1108,23 @@ def test_export_json_format(monkeypatch, tmp_path, capsys):
             "created_at": "2026-01-01T00:00:00+00:00",
         }
     ]
+
+
+def test_import_json_format(monkeypatch, tmp_path, capsys):
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Tea", "--category", "food", "--date", "2026-01-01"])
+    cli.main(["add", "5", "Bus", "--category", "travel", "--date", "2026-01-02"])
+    out = tmp_path / "backup.json"
+    assert cli.main(["export", str(out), "--format", "json"]) == 0
+    store.clear()
+    capsys.readouterr()
+    assert cli.main(["import", str(out), "--format", "json"]) == 0
+    assert "Imported 2 expense(s)" in capsys.readouterr().out
+    assert [(e.description, e.category) for e in store.list()] == [
+        ("Tea", "food"),
+        ("Bus", "travel"),
+    ]
+    store.clear()
+    assert cli.main(["import", str(out), "--format", "json", "--dry-run"]) == 0
+    assert "Would import 2 expense(s)" in capsys.readouterr().out
+    assert store.list() == []
