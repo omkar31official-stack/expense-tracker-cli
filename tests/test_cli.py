@@ -1128,3 +1128,16 @@ def test_import_json_format(monkeypatch, tmp_path, capsys):
     assert cli.main(["import", str(out), "--format", "json", "--dry-run"]) == 0
     assert "Would import 2 expense(s)" in capsys.readouterr().out
     assert store.list() == []
+
+
+def test_find_sort_description(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Cherry tea", "--date", "2026-01-03"])
+    cli.main(["add", "10", "Apple tea", "--date", "2026-01-01"])
+    cli.main(["add", "10", "Banana tea", "--date", "2026-01-02"])
+    capsys.readouterr()
+    assert cli.main(["find", "tea", "--sort", "description", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert [r["description"] for r in rows] == ["Apple tea", "Banana tea", "Cherry tea"]

@@ -131,6 +131,9 @@ expense duplicates --sort count
 # Find matching expenses sorted by category
 expense find tea --sort category
 
+# Find matching expenses sorted by description
+expense find tea --sort description
+
 # Find matching expenses from one year
 expense find tea --year 2026
 
