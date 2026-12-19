@@ -1141,3 +1141,18 @@ def test_find_sort_description(monkeypatch, tmp_path, capsys):
     assert cli.main(["find", "tea", "--sort", "description", "--json"]) == 0
     rows = json.loads(capsys.readouterr().out)
     assert [r["description"] for r in rows] == ["Apple tea", "Banana tea", "Cherry tea"]
+
+
+def test_budget_list_year(monkeypatch, tmp_path, capsys):
+    import json
+
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    store.set_budget("2025-12", 50.0)
+    store.set_budget("2026-01", 100.0)
+    store.set_budget("2026-02", 200.0)
+    capsys.readouterr()
+    assert cli.main(["budget", "--list", "--year", "2026", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert list(data) == ["2026-01", "2026-02"]
+    assert cli.main(["budget", "--year", "2026"]) == 1
+    assert "use --year with --list" in capsys.readouterr().err

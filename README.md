@@ -92,6 +92,9 @@ expense daily --year 2026
 # Show every configured monthly budget
 expense budget --list
 
+# Show only 2026 budgets
+expense budget --list --year 2026
+
 # Copy last month's budget to this month
 expense budget --month 2026-02 --copy-from 2026-01
 
