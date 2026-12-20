@@ -1269,3 +1269,21 @@ def test_find_exact(monkeypatch, tmp_path, capsys):
     assert [r["description"] for r in rows] == ["Tea"]
     assert cli.main(["find", "TEA", "--exact", "--json"]) == 0
     assert [r["amount"] for r in json.loads(capsys.readouterr().out)] == [10.0]
+
+
+def test_categories_with_count(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Food one", "--category", "food"])
+    cli.main(["add", "20", "Food two", "--category", "food"])
+    cli.main(["add", "50", "Flight", "--category", "travel"])
+    capsys.readouterr()
+    assert cli.main(["categories", "--with-count", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "food": {"total": 30.0, "count": 2},
+        "travel": {"total": 50.0, "count": 1},
+    }
+    assert cli.main(["categories", "--with-count"]) == 0
+    out = capsys.readouterr().out
+    assert "food" in out and "(2)" in out

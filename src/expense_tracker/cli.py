@@ -78,6 +78,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_categories = sub.add_parser("categories", help="Show total spent per category")
     p_categories.add_argument("--month", help="Only this month (YYYY-MM)")
     p_categories.add_argument("--year", type=int, help="Only this year (YYYY)")
+    p_categories.add_argument("--with-count", action="store_true", help="Also show number of expenses")
     p_categories.add_argument(
         "--sort",
         choices=["name", "total", "count"],
@@ -526,10 +527,14 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "categories":
         totals = store.category_totals(args.month, args.year)
+        counts = (
+            store.category_counts(args.month, args.year)
+            if args.sort == "count" or args.with_count
+            else {}
+        )
         if args.sort == "total":
             totals = dict(sorted(totals.items(), key=lambda item: (-item[1], item[0])))
         elif args.sort == "count":
-            counts = store.category_counts(args.month, args.year)
             totals = dict(sorted(totals.items(), key=lambda item: (-counts.get(item[0], 0), item[0])))
         if not totals:
             print("No expenses yet.")
@@ -537,10 +542,20 @@ def main(argv: list[str] | None = None) -> int:
         if args.json:
             import json
 
+            if args.with_count:
+                payload = {
+                    category: {"total": total, "count": counts.get(category, 0)}
+                    for category, total in totals.items()
+                }
+                print(json.dumps(payload, indent=2))
+                return 0
             print(json.dumps(totals, indent=2))
             return 0
         for category, total in totals.items():
-            print(f"{category:15} {total:8.2f}")
+            if args.with_count:
+                print(f"{category:15} {total:8.2f}  ({counts.get(category, 0)})")
+            else:
+                print(f"{category:15} {total:8.2f}")
         return 0
 
     if args.command == "find":

@@ -54,6 +54,9 @@ expense categories --year 2026
 # Sort categories by number of expenses
 expense categories --sort count
 
+# Also show the number of expenses per category
+expense categories --with-count
+
 # Show stats for one year
 expense stats --year 2026
 
