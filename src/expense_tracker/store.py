@@ -372,7 +372,8 @@ class ExpenseStore:
         import csv
 
         seen = {
-            (e.created_at, e.amount, e.description.lower()) for e in self._load()
+            (e.created_at, e.amount, e.category, e.description.lower())
+            for e in self._load()
         } if skip_duplicates else set()
         added = 0
         with open(path, newline="", encoding="utf-8") as fh:
@@ -389,7 +390,7 @@ class ExpenseStore:
                     if skip_invalid:
                         continue
                     raise
-                key = (expense.created_at, expense.amount, expense.description.lower())
+                key = (expense.created_at, expense.amount, expense.category, expense.description.lower())
                 if skip_duplicates and key in seen:
                     continue
                 if not dry_run:
@@ -410,7 +411,8 @@ class ExpenseStore:
         if not isinstance(data, list):
             raise ValueError("JSON import expects a list of expenses")
         seen = {
-            (e.created_at, e.amount, e.description.lower()) for e in self._load()
+            (e.created_at, e.amount, e.category, e.description.lower())
+            for e in self._load()
         } if skip_duplicates else set()
         added = 0
         for item in data:
@@ -420,7 +422,7 @@ class ExpenseStore:
                 if skip_invalid:
                     continue
                 raise
-            key = (expense.created_at, expense.amount, expense.description.lower())
+            key = (expense.created_at, expense.amount, expense.category, expense.description.lower())
             if skip_duplicates and key in seen:
                 continue
             if not dry_run:

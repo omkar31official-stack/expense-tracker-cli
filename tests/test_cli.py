@@ -1185,3 +1185,20 @@ def test_list_limit_validation(monkeypatch, tmp_path, capsys):
     capsys.readouterr()
     assert cli.main(["list", "--limit", "-1"]) == 1
     assert "--limit must be >= 0" in capsys.readouterr().err
+
+
+def test_import_skip_duplicates_respects_category(monkeypatch, tmp_path, capsys):
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    csv_path = tmp_path / "in.csv"
+    csv_path.write_text(
+        "created_at,amount,category,description\n"
+        "2026-01-05T00:00:00+00:00,10,food,Tea\n"
+        "2026-01-05T00:00:00+00:00,10,travel,Tea\n",
+        encoding="utf-8",
+    )
+    capsys.readouterr()
+    assert cli.main(["import", str(csv_path), "--skip-duplicates"]) == 0
+    assert "Imported 2 expense(s)" in capsys.readouterr().out
+    assert [e.category for e in store.list()] == ["food", "travel"]
+    assert cli.main(["import", str(csv_path), "--skip-duplicates"]) == 0
+    assert "Imported 0 expense(s)" in capsys.readouterr().out
