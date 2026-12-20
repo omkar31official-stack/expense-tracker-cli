@@ -323,9 +323,11 @@ class ExpenseStore:
             counts[e.category] = counts.get(e.category, 0) + 1
         return dict(sorted(counts.items()))
 
-    def find(self, query: str) -> list[Expense]:
+    def find(self, query: str, exact: bool = False) -> list[Expense]:
         """Return expenses whose description contains query (case-insensitive)."""
         q = query.lower()
+        if exact:
+            return [e for e in self._load() if e.description.strip().lower() == q]
         return [e for e in self._load() if q in e.description.lower()]
 
     def monthly_summary(self, category: str | None = None) -> dict[str, float]:

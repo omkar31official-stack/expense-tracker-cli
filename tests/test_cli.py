@@ -1254,3 +1254,18 @@ def test_top_negative_count(monkeypatch, tmp_path, capsys):
     assert "-n must be >= 0" in capsys.readouterr().err
     assert cli.main(["top", "-n", "0", "--json"]) == 0
     assert json.loads(capsys.readouterr().out) == []
+
+
+def test_find_exact(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Tea"])
+    cli.main(["add", "20", "Tea time"])
+    cli.main(["add", "30", "Green tea"])
+    capsys.readouterr()
+    assert cli.main(["find", "tea", "--exact", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert [r["description"] for r in rows] == ["Tea"]
+    assert cli.main(["find", "TEA", "--exact", "--json"]) == 0
+    assert [r["amount"] for r in json.loads(capsys.readouterr().out)] == [10.0]

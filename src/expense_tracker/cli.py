@@ -153,6 +153,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Sort order (default: date)",
     )
     p_find.add_argument("--reverse", action="store_true", help="Reverse the order")
+    p_find.add_argument("--exact", action="store_true", help="Match the whole description")
     p_find.add_argument("-n", "--limit", type=int, help="Only show the first N matches")
     p_find.add_argument("--offset", type=int, help="Skip the first N matches")
     p_find.add_argument("--json", action="store_true", help="Print as JSON")
@@ -543,7 +544,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "find":
-        matches = store.find(args.query)
+        matches = store.find(args.query, args.exact)
         if args.category:
             matches = [e for e in matches if e.category == args.category]
         if args.month:

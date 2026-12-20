@@ -143,6 +143,9 @@ expense find tea --sort description
 # Find matching expenses from one year
 expense find tea --year 2026
 
+# Match the whole description exactly
+expense find tea --exact
+
 # Reverse the find results
 expense find tea --sort amount --reverse
 
