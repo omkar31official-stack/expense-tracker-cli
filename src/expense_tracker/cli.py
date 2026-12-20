@@ -603,6 +603,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "top":
+        if args.n < 0:
+            print("error: -n must be >= 0", file=sys.stderr)
+            return 1
         items = store.top(args.n, args.month, args.category, args.year)
         if args.reverse:
             items = list(reversed(items))

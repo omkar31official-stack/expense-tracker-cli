@@ -1242,3 +1242,15 @@ def test_import_validates_rows(monkeypatch, tmp_path, capsys):
     assert cli.main(["import", str(json_path), "--format", "json", "--skip-invalid"]) == 0
     assert "Imported 1 expense(s)" in capsys.readouterr().out
     assert [e.description for e in store.list()] == ["Good"]
+
+
+def test_top_negative_count(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee"])
+    capsys.readouterr()
+    assert cli.main(["top", "-n", "-1"]) == 1
+    assert "-n must be >= 0" in capsys.readouterr().err
+    assert cli.main(["top", "-n", "0", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == []
