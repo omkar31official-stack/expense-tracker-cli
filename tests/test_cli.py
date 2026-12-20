@@ -1202,3 +1202,43 @@ def test_import_skip_duplicates_respects_category(monkeypatch, tmp_path, capsys)
     assert [e.category for e in store.list()] == ["food", "travel"]
     assert cli.main(["import", str(csv_path), "--skip-duplicates"]) == 0
     assert "Imported 0 expense(s)" in capsys.readouterr().out
+
+
+def test_import_validates_rows(monkeypatch, tmp_path, capsys):
+    import json
+
+    import pytest
+
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    csv_path = tmp_path / "bad.csv"
+    csv_path.write_text(
+        "created_at,amount,category,description\n"
+        "2026-01-01T00:00:00+00:00,10,food,Good\n"
+        "2026-01-02T00:00:00+00:00,-5,food,Neg\n"
+        "2026-01-03T00:00:00+00:00,0,food,Zero\n"
+        "2026-01-04T00:00:00+00:00,5,food,\n",
+        encoding="utf-8",
+    )
+    capsys.readouterr()
+    assert cli.main(["import", str(csv_path), "--skip-invalid"]) == 0
+    assert "Imported 1 expense(s)" in capsys.readouterr().out
+    assert [e.description for e in store.list()] == ["Good"]
+    store.clear()
+    with pytest.raises(ValueError):
+        store.import_csv(csv_path)
+    store.clear()
+    json_path = tmp_path / "bad.json"
+    json_path.write_text(
+        json.dumps(
+            [
+                {"amount": 10, "description": "Good", "category": "food", "created_at": "2026-01-01T00:00:00+00:00"},
+                {"amount": -1, "description": "Neg", "category": "food", "created_at": "2026-01-01T00:00:00+00:00"},
+                {"amount": 5, "description": "  ", "category": "food", "created_at": "2026-01-01T00:00:00+00:00"},
+            ]
+        ),
+        encoding="utf-8",
+    )
+    capsys.readouterr()
+    assert cli.main(["import", str(json_path), "--format", "json", "--skip-invalid"]) == 0
+    assert "Imported 1 expense(s)" in capsys.readouterr().out
+    assert [e.description for e in store.list()] == ["Good"]

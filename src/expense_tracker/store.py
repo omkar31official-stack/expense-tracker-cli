@@ -386,6 +386,10 @@ class ExpenseStore:
                         category=row.get("category") or "uncategorized",
                         created_at=row.get("created_at") or "",
                     )
+                    if expense.amount <= 0:
+                        raise ValueError("amount must be positive")
+                    if not expense.description.strip():
+                        raise ValueError("description must not be empty")
                 except (AttributeError, KeyError, TypeError, ValueError):
                     if skip_invalid:
                         continue
@@ -418,6 +422,10 @@ class ExpenseStore:
         for item in data:
             try:
                 expense = Expense.from_dict(item)
+                if expense.amount <= 0:
+                    raise ValueError("amount must be positive")
+                if not expense.description.strip():
+                    raise ValueError("description must not be empty")
             except (AttributeError, KeyError, TypeError, ValueError):
                 if skip_invalid:
                     continue
