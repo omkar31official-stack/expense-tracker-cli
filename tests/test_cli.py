@@ -1327,3 +1327,22 @@ def test_weekly_totals(monkeypatch, tmp_path, capsys):
     assert json.loads(capsys.readouterr().out) == {"2026-W02": 5.0}
     assert cli.main(["weekly", "--year", "2026", "--month", "2026-01"]) == 1
     assert "use --month or --year" in capsys.readouterr().err
+
+
+def test_add_dry_run(monkeypatch, tmp_path, capsys):
+    import json
+
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    capsys.readouterr()
+    assert cli.main(["add", "12.5", "Lunch", "--category", "food", "--dry-run"]) == 0
+    assert "Would add: Lunch (12.50)" in capsys.readouterr().out
+    assert store.list() == []
+    assert cli.main(["add", "9", "Tea", "--date", "2026-02-01", "--dry-run", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["amount"] == 9.0
+    assert data["description"] == "Tea"
+    assert data["category"] == "uncategorized"
+    assert data["created_at"] == "2026-02-01T00:00:00+00:00"
+    assert store.list() == []
+    assert cli.main(["add", "3", "Coffee"]) == 0
+    assert [e.description for e in store.list()] == ["Coffee"]

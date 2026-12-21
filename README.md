@@ -18,6 +18,9 @@ expense add 12.50 "Lunch" --category food
 # Add an expense and print the saved record as JSON
 expense add 12.50 "Lunch" --category food --json
 
+# Preview an expense without saving it
+expense add 12.50 "Lunch" --category food --dry-run
+
 # Import a CSV and print the result as JSON
 expense import backup.csv --json
 

@@ -20,6 +20,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_add.add_argument("description", help="What it was for")
     p_add.add_argument("--category", default="uncategorized", help="Category")
     p_add.add_argument("--date", help="Date of the expense (YYYY-MM-DD); defaults to today")
+    p_add.add_argument("--dry-run", action="store_true", help="Show the expense without saving")
     p_add.add_argument("--json", action="store_true", help="Print the added expense as JSON")
 
     p_list = sub.add_parser("list", help="List all expenses")
@@ -220,6 +221,14 @@ def main(argv: list[str] | None = None) -> int:
             category=args.category,
             **kwargs,
         )
+        if args.dry_run:
+            if args.json:
+                import json
+
+                print(json.dumps(expense.to_dict(), indent=2))
+                return 0
+            print(f"Would add: {args.description} ({args.amount:.2f})")
+            return 0
         store.add(expense)
         if args.json:
             import json
