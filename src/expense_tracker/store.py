@@ -134,7 +134,15 @@ class ExpenseStore:
             result["median"] = round(median, 2)
         return result
 
-    def top(self, n: int, month: str | None = None, category: str | None = None, year: int | None = None) -> list[Expense]:
+    def top(
+        self,
+        n: int,
+        month: str | None = None,
+        category: str | None = None,
+        year: int | None = None,
+        min_amount: float | None = None,
+        max_amount: float | None = None,
+    ) -> list[Expense]:
         """Return the n largest expenses, biggest first, optionally filtered."""
         expenses = self.in_month(month) if month else self._load()
         if year is not None:
@@ -142,6 +150,10 @@ class ExpenseStore:
             expenses = [e for e in expenses if e.created_at.startswith(prefix)]
         if category:
             expenses = [e for e in expenses if e.category == category]
+        if min_amount is not None:
+            expenses = [e for e in expenses if e.amount >= min_amount]
+        if max_amount is not None:
+            expenses = [e for e in expenses if e.amount <= max_amount]
         return sorted(expenses, key=lambda e: e.amount, reverse=True)[:n]
 
     def _budget_path(self) -> Path:

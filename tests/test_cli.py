@@ -1287,3 +1287,16 @@ def test_categories_with_count(monkeypatch, tmp_path, capsys):
     assert cli.main(["categories", "--with-count"]) == 0
     out = capsys.readouterr().out
     assert "food" in out and "(2)" in out
+
+
+def test_top_amount_range(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "5", "Small"])
+    cli.main(["add", "50", "Middle"])
+    cli.main(["add", "500", "Big"])
+    capsys.readouterr()
+    assert cli.main(["top", "-n", "5", "--min-amount", "10", "--max-amount", "100", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert [r["description"] for r in rows] == ["Middle"]

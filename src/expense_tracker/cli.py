@@ -137,6 +137,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_top.add_argument("--month", help="Only this month (YYYY-MM)")
     p_top.add_argument("--year", type=int, help="Only this year (YYYY)")
     p_top.add_argument("--category", help="Only this category")
+    p_top.add_argument("--min-amount", type=float, help="Only include amounts >= this")
+    p_top.add_argument("--max-amount", type=float, help="Only include amounts <= this")
     p_top.add_argument("--reverse", action="store_true", help="Show smallest first")
     p_top.add_argument("--json", action="store_true", help="Print as JSON")
 
@@ -622,7 +624,14 @@ def main(argv: list[str] | None = None) -> int:
         if args.n < 0:
             print("error: -n must be >= 0", file=sys.stderr)
             return 1
-        items = store.top(args.n, args.month, args.category, args.year)
+        items = store.top(
+            args.n,
+            args.month,
+            args.category,
+            args.year,
+            min_amount=args.min_amount,
+            max_amount=args.max_amount,
+        )
         if args.reverse:
             items = list(reversed(items))
         if args.json:
