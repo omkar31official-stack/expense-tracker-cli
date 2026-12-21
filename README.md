@@ -98,6 +98,12 @@ expense delete 1 --json
 # Show daily totals for a whole year
 expense daily --year 2026
 
+# Show weekly totals for a whole year
+expense weekly --year 2026
+
+# Show weekly totals for one category
+expense weekly --month 2026-01 --category food
+
 # Show every configured monthly budget
 expense budget --list
 

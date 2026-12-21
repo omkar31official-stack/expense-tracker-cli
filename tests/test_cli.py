@@ -1300,3 +1300,30 @@ def test_top_amount_range(monkeypatch, tmp_path, capsys):
     assert cli.main(["top", "-n", "5", "--min-amount", "10", "--max-amount", "100", "--json"]) == 0
     rows = json.loads(capsys.readouterr().out)
     assert [r["description"] for r in rows] == ["Middle"]
+
+
+def test_weekly_totals(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "A", "--category", "food", "--date", "2026-01-01"])
+    cli.main(["add", "20", "B", "--category", "food", "--date", "2026-01-05"])
+    cli.main(["add", "5", "C", "--category", "travel", "--date", "2026-01-08"])
+    cli.main(["add", "7", "D", "--category", "food", "--date", "2026-01-12"])
+    capsys.readouterr()
+    assert cli.main(["weekly", "--month", "2026-01", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "2026-W01": 10.0,
+        "2026-W02": 25.0,
+        "2026-W03": 7.0,
+    }
+    assert cli.main(["weekly", "--month", "2026-01", "--category", "food", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "2026-W01": 10.0,
+        "2026-W02": 20.0,
+        "2026-W03": 7.0,
+    }
+    assert cli.main(["weekly", "--year", "2026", "--category", "travel", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"2026-W02": 5.0}
+    assert cli.main(["weekly", "--year", "2026", "--month", "2026-01"]) == 1
+    assert "use --month or --year" in capsys.readouterr().err

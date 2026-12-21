@@ -106,6 +106,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_daily.add_argument("--category", help="Only this category")
     p_daily.add_argument("--json", action="store_true", help="Print as JSON")
 
+    p_weekly = sub.add_parser("weekly", help="Show total spent per ISO week")
+    p_weekly.add_argument("--month", help="Month in YYYY-MM (default: current month)")
+    p_weekly.add_argument("--year", type=int, help="Whole year (YYYY)")
+    p_weekly.add_argument("--category", help="Only this category")
+    p_weekly.add_argument("--json", action="store_true", help="Print as JSON")
+
     p_dups = sub.add_parser("duplicates", help="List expenses that look duplicated")
     p_dups.add_argument("--month", help="Only this month (YYYY-MM)")
     p_dups.add_argument("--year", type=int, help="Only this year (YYYY)")
@@ -641,6 +647,27 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         for e in items:
             print(f"{e.amount:8.2f}  [{e.category}] {e.description}")
+        return 0
+
+    if args.command == "weekly":
+        if args.year is not None and args.month:
+            print("error: use --month or --year, not both", file=sys.stderr)
+            return 1
+        if args.year is not None:
+            totals = store.weekly_totals(year=args.year, category=args.category)
+        else:
+            month = args.month or datetime.now(timezone.utc).strftime("%Y-%m")
+            totals = store.weekly_totals(month=month, category=args.category)
+        if not totals:
+            print("No expenses yet.")
+            return 0
+        if args.json:
+            import json
+
+            print(json.dumps(totals, indent=2))
+            return 0
+        for week, total in totals.items():
+            print(f"{week}  {total:8.2f}")
         return 0
 
     if args.command == "report":

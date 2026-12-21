@@ -291,6 +291,31 @@ class ExpenseStore:
             totals[day] = round(totals.get(day, 0.0) + e.amount, 2)
         return dict(sorted(totals.items()))
 
+    def weekly_totals(
+        self,
+        month: str | None = None,
+        year: int | None = None,
+        category: str | None = None,
+    ) -> dict[str, float]:
+        """Return total spent per ISO week (YYYY-Www) for a month or year."""
+        expenses = self._load()
+        if month:
+            expenses = [e for e in expenses if e.created_at[:7] == month]
+        if year is not None:
+            prefix = f"{year:04d}-"
+            expenses = [e for e in expenses if e.created_at.startswith(prefix)]
+        if category:
+            expenses = [e for e in expenses if e.category == category]
+        totals: dict[str, float] = {}
+        for e in expenses:
+            try:
+                iso = datetime.fromisoformat(e.created_at[:10]).isocalendar()
+            except ValueError:
+                continue
+            week = f"{iso.year}-W{iso.week:02d}"
+            totals[week] = round(totals.get(week, 0.0) + e.amount, 2)
+        return dict(sorted(totals.items()))
+
     def duplicates(
         self,
         month: str | None = None,
