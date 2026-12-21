@@ -425,6 +425,16 @@ def main(argv: list[str] | None = None) -> int:
         if args.amount is not None and args.amount <= 0:
             print("error: amount must be positive", file=sys.stderr)
             return 1
+        if args.description is not None and not args.description.strip():
+            print("error: description must not be empty", file=sys.stderr)
+            return 1
+        if args.category is not None and not args.category.strip():
+            print("error: category must not be empty", file=sys.stderr)
+            return 1
+        new_description = (
+            args.description.strip() if args.description is not None else None
+        )
+        new_category = args.category.strip() if args.category is not None else None
         new_date: str | None = None
         if args.date:
             try:
@@ -439,8 +449,8 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
             e = expenses[args.index - 1]
             new_amount = args.amount if args.amount is not None else e.amount
-            new_desc = args.description if args.description is not None else e.description
-            new_cat = args.category if args.category is not None else e.category
+            new_desc = new_description if new_description is not None else e.description
+            new_cat = new_category if new_category is not None else e.category
             new_date = new_date if new_date is not None else e.created_at[:10]
             print(
                 f"Would update #{args.index}: {new_desc} ({new_amount:.2f}) "
@@ -451,8 +461,8 @@ def main(argv: list[str] | None = None) -> int:
             updated = store.edit(
                 args.index,
                 amount=args.amount,
-                description=args.description,
-                category=args.category,
+                description=new_description,
+                category=new_category,
                 date=new_date,
             )
         except IndexError as exc:

@@ -1346,3 +1346,16 @@ def test_add_dry_run(monkeypatch, tmp_path, capsys):
     assert store.list() == []
     assert cli.main(["add", "3", "Coffee"]) == 0
     assert [e.description for e in store.list()] == ["Coffee"]
+
+
+def test_edit_validates_blank_fields(monkeypatch, tmp_path, capsys):
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee", "--category", "food"])
+    capsys.readouterr()
+    assert cli.main(["edit", "1", "--description", "   "]) == 1
+    assert "description must not be empty" in capsys.readouterr().err
+    assert cli.main(["edit", "1", "--category", ""]) == 1
+    assert "category must not be empty" in capsys.readouterr().err
+    assert [(e.description, e.category) for e in store.list()] == [("Coffee", "food")]
+    assert cli.main(["edit", "1", "--description", "  Espresso  ", "--category", " drinks "]) == 0
+    assert [(e.description, e.category) for e in store.list()] == [("Espresso", "drinks")]
