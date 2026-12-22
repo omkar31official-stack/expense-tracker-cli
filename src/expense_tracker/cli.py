@@ -207,6 +207,9 @@ def main(argv: list[str] | None = None) -> int:
         if not args.description.strip():
             print("error: description must not be empty", file=sys.stderr)
             return 1
+        if not args.category.strip():
+            print("error: category must not be empty", file=sys.stderr)
+            return 1
         kwargs: dict = {}
         if args.date:
             try:
@@ -218,7 +221,7 @@ def main(argv: list[str] | None = None) -> int:
         expense = Expense(
             amount=args.amount,
             description=args.description.strip(),
-            category=args.category,
+            category=args.category.strip(),
             **kwargs,
         )
         if args.dry_run:
