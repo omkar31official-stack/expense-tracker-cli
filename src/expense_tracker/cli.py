@@ -92,6 +92,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_stats.add_argument("--month", help="Only this month (YYYY-MM)")
     p_stats.add_argument("--year", type=int, help="Only this year (YYYY)")
     p_stats.add_argument("--category", help="Only this category")
+    p_stats.add_argument("--min-amount", type=float, help="Only include amounts >= this")
+    p_stats.add_argument("--max-amount", type=float, help="Only include amounts <= this")
     p_stats.add_argument("--extended", action="store_true", help="Also show smallest and median")
     p_stats.add_argument("--json", action="store_true", help="Print as JSON")
 
@@ -633,7 +635,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "stats":
-        s = store.stats(args.month, args.category, args.year, args.extended)
+        s = store.stats(
+            args.month,
+            args.category,
+            args.year,
+            args.extended,
+            min_amount=args.min_amount,
+            max_amount=args.max_amount,
+        )
         if args.json:
             import json
 

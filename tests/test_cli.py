@@ -1369,3 +1369,23 @@ def test_add_validates_and_trims_category(monkeypatch, tmp_path, capsys):
     assert store.list() == []
     assert cli.main(["add", "10", "Coffee", "--category", " food "]) == 0
     assert [e.category for e in store.list()] == ["food"]
+
+
+def test_stats_amount_range(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "5", "Small"])
+    cli.main(["add", "20", "Middle"])
+    cli.main(["add", "80", "Large"])
+    capsys.readouterr()
+    assert cli.main(["stats", "--min-amount", "10", "--max-amount", "90", "--extended", "--json"]) == 0
+    s = json.loads(capsys.readouterr().out)
+    assert s == {
+        "count": 2,
+        "total": 100.0,
+        "average": 50.0,
+        "largest": 80.0,
+        "smallest": 20.0,
+        "median": 50.0,
+    }

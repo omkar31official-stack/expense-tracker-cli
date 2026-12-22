@@ -66,6 +66,9 @@ expense stats --year 2026
 # Include smallest and median in stats
 expense stats --extended
 
+# Only include expenses in an amount range
+expense stats --min-amount 10 --max-amount 100
+
 # Show the largest expenses in one year
 expense top -n 5 --year 2026
 

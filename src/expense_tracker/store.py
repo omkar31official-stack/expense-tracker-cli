@@ -105,6 +105,8 @@ class ExpenseStore:
         category: str | None = None,
         year: int | None = None,
         extended: bool = False,
+        min_amount: float | None = None,
+        max_amount: float | None = None,
     ) -> dict[str, float | int]:
         """Return count, total, average and largest expense, optionally filtered."""
         expenses = self.in_month(month) if month else self._load()
@@ -113,6 +115,10 @@ class ExpenseStore:
             expenses = [e for e in expenses if e.created_at.startswith(prefix)]
         if category:
             expenses = [e for e in expenses if e.category == category]
+        if min_amount is not None:
+            expenses = [e for e in expenses if e.amount >= min_amount]
+        if max_amount is not None:
+            expenses = [e for e in expenses if e.amount <= max_amount]
         count = len(expenses)
         amounts = sorted(e.amount for e in expenses)
         total = round(sum(amounts), 2)
