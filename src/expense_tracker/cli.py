@@ -10,6 +10,16 @@ from . import __version__
 from .store import Expense, ExpenseStore
 
 
+def _is_month(value: str) -> bool:
+    if len(value) != 7 or value[4] != "-":
+        return False
+    try:
+        datetime.strptime(value, "%Y-%m")
+    except ValueError:
+        return False
+    return True
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="expense", description="Track personal expenses.")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -200,6 +210,14 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    month = getattr(args, "month", None)
+    if month is not None and not _is_month(month):
+        print("error: --month must be YYYY-MM", file=sys.stderr)
+        return 1
+    copy_from = getattr(args, "copy_from", None)
+    if copy_from is not None and not _is_month(copy_from):
+        print("error: --copy-from must be YYYY-MM", file=sys.stderr)
+        return 1
     store = ExpenseStore()
 
     if args.command == "add":

@@ -1389,3 +1389,20 @@ def test_stats_amount_range(monkeypatch, tmp_path, capsys):
         "smallest": 20.0,
         "median": 50.0,
     }
+
+
+def test_rejects_invalid_month(monkeypatch, tmp_path, capsys):
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    capsys.readouterr()
+    assert cli.main(["report", "--month", "2026-13"]) == 1
+    assert "--month must be YYYY-MM" in capsys.readouterr().err
+    assert cli.main(["weekly", "--month", "2026-1"]) == 1
+    assert "--month must be YYYY-MM" in capsys.readouterr().err
+    assert cli.main(["budget", "100", "--month", "2026-00"]) == 1
+    assert store.list_budgets() == {}
+    assert cli.main(["budget", "--month", "2026-02", "--copy-from", "2026-13"]) == 1
+    assert "--copy-from must be YYYY-MM" in capsys.readouterr().err
+    assert cli.main(["add", "10", "Coffee", "--date", "2026-01-05"]) == 0
+    capsys.readouterr()
+    assert cli.main(["report", "--month", "2026-01", "--json"]) == 0
+    assert '"total": 10.0' in capsys.readouterr().out
