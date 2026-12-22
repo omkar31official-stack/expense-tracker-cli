@@ -84,6 +84,9 @@ expense export out.csv --year 2026
 # Export to JSON instead of CSV
 expense export backup.json --format json
 
+# Export only expenses in an amount range
+expense export out.csv --min-amount 10 --max-amount 100
+
 # Delete an expense by its position from 'list'
 expense delete 2
 

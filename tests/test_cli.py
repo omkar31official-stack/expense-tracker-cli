@@ -1406,3 +1406,18 @@ def test_rejects_invalid_month(monkeypatch, tmp_path, capsys):
     capsys.readouterr()
     assert cli.main(["report", "--month", "2026-01", "--json"]) == 0
     assert '"total": 10.0' in capsys.readouterr().out
+
+
+def test_export_amount_range(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "5", "Small"])
+    cli.main(["add", "50", "Middle"])
+    cli.main(["add", "500", "Large"])
+    capsys.readouterr()
+    out = tmp_path / "range.json"
+    assert cli.main(["export", str(out), "--format", "json", "--min-amount", "10", "--max-amount", "100"]) == 0
+    assert "Exported 1 expense(s)" in capsys.readouterr().out
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert [item["description"] for item in data] == ["Middle"]
