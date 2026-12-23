@@ -78,6 +78,9 @@ expense top -n 5 --reverse
 # Only consider expenses in an amount range
 expense top -n 5 --min-amount 10 --max-amount 100
 
+# Skip the first 5 largest expenses
+expense top -n 5 --offset 5
+
 # Export only one year to CSV
 expense export out.csv --year 2026
 

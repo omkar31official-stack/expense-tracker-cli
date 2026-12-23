@@ -149,6 +149,7 @@ class ExpenseStore:
         year: int | None = None,
         min_amount: float | None = None,
         max_amount: float | None = None,
+        offset: int = 0,
     ) -> list[Expense]:
         """Return the n largest expenses, biggest first, optionally filtered."""
         expenses = self.in_month(month) if month else self._load()
@@ -161,7 +162,7 @@ class ExpenseStore:
             expenses = [e for e in expenses if e.amount >= min_amount]
         if max_amount is not None:
             expenses = [e for e in expenses if e.amount <= max_amount]
-        return sorted(expenses, key=lambda e: e.amount, reverse=True)[:n]
+        return sorted(expenses, key=lambda e: e.amount, reverse=True)[offset : offset + n]
 
     def _budget_path(self) -> Path:
         return self.path.parent / "budget.json"

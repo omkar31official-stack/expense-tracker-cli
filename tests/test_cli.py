@@ -1456,3 +1456,19 @@ def test_rejects_non_finite_amounts(monkeypatch, tmp_path, capsys):
     assert cli.main(["import", str(csv_path), "--skip-invalid"]) == 0
     assert "Imported 1 expense(s)" in capsys.readouterr().out
     assert [e.description for e in store.list()] == ["Good"]
+
+
+def test_top_offset(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    for amount, name in [(10, "A"), (20, "B"), (30, "C"), (40, "D")]:
+        cli.main(["add", str(amount), name])
+    capsys.readouterr()
+    assert cli.main(["top", "-n", "2", "--offset", "1", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert [r["description"] for r in rows] == ["C", "B"]
+    assert cli.main(["top", "-n", "5", "--offset", "10", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == []
+    assert cli.main(["top", "--offset", "-1"]) == 1
+    assert "--offset must be >= 0" in capsys.readouterr().err
