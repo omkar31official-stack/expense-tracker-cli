@@ -1498,3 +1498,19 @@ def test_delete_category_in_year(monkeypatch, tmp_path, capsys):
         "category": "food",
     }
     assert sorted(e.description for e in store.list()) == ["New food", "Old travel"]
+
+
+def test_rejects_invalid_year(monkeypatch, tmp_path, capsys):
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee", "--date", "2026-01-05"])
+    capsys.readouterr()
+    assert cli.main(["list", "--year", "0"]) == 1
+    assert "--year must be between 1 and 9999" in capsys.readouterr().err
+    assert cli.main(["report", "--year", "10000"]) == 1
+    assert "--year must be between 1 and 9999" in capsys.readouterr().err
+    assert cli.main(["total", "--year", "-1"]) == 1
+    assert "--year must be between 1 and 9999" in capsys.readouterr().err
+    assert cli.main(["budget", "--list", "--year", "0"]) == 1
+    assert "--year must be between 1 and 9999" in capsys.readouterr().err
+    assert cli.main(["total", "--year", "2026", "--json"]) == 0
+    assert '"total": 10.0' in capsys.readouterr().out

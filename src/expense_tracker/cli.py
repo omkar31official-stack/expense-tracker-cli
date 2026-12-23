@@ -222,6 +222,10 @@ def main(argv: list[str] | None = None) -> int:
     if copy_from is not None and not _is_month(copy_from):
         print("error: --copy-from must be YYYY-MM", file=sys.stderr)
         return 1
+    year = getattr(args, "year", None)
+    if year is not None and not (1 <= year <= 9999):
+        print("error: --year must be between 1 and 9999", file=sys.stderr)
+        return 1
     store = ExpenseStore()
 
     if args.command == "add":
