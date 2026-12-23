@@ -227,14 +227,22 @@ class ExpenseStore:
         self._save(kept)
         return removed
 
-    def delete_filtered(self, *, month: str | None = None, category: str | None = None) -> int:
-        """Delete expenses matching a month and category. Returns the number removed."""
+    def delete_filtered(
+        self,
+        *,
+        month: str | None = None,
+        category: str | None = None,
+        year: int | None = None,
+    ) -> int:
+        """Delete expenses matching the given month/year and category filters."""
         expenses = self._load()
+        prefix = f"{year:04d}-" if year is not None else None
         kept = [
             e
             for e in expenses
             if not (
                 (month is None or e.created_at[:7] == month)
+                and (prefix is None or e.created_at.startswith(prefix))
                 and (category is None or e.category == category)
             )
         ]

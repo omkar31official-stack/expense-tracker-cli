@@ -1472,3 +1472,29 @@ def test_top_offset(monkeypatch, tmp_path, capsys):
     assert json.loads(capsys.readouterr().out) == []
     assert cli.main(["top", "--offset", "-1"]) == 1
     assert "--offset must be >= 0" in capsys.readouterr().err
+
+
+def test_delete_category_in_year(monkeypatch, tmp_path, capsys):
+    import json
+
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Old food", "--category", "food", "--date", "2025-05-01"])
+    cli.main(["add", "20", "Old travel", "--category", "travel", "--date", "2025-06-01"])
+    cli.main(["add", "30", "New food", "--category", "food", "--date", "2026-01-01"])
+    capsys.readouterr()
+    assert cli.main(["delete", "--year", "2025", "--category", "food", "--dry-run"]) == 0
+    assert "Would delete 1 expense(s) in category 'food' for 2025" in capsys.readouterr().out
+    assert cli.main(["delete", "--year", "2025", "--category", "food", "--dry-run", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "would_delete": 1,
+        "year": 2025,
+        "category": "food",
+    }
+    assert len(store.list()) == 3
+    assert cli.main(["delete", "--year", "2025", "--category", "food", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "deleted": 1,
+        "year": 2025,
+        "category": "food",
+    }
+    assert sorted(e.description for e in store.list()) == ["New food", "Old travel"]

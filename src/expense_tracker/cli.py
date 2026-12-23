@@ -308,9 +308,56 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "delete":
-        if args.year is not None and (args.month or args.category):
-            print("error: use --year alone", file=sys.stderr)
+        if args.year is not None and args.month:
+            print("error: use --year alone or with --category", file=sys.stderr)
             return 1
+        if args.year is not None and args.category:
+            prefix = f"{args.year:04d}-"
+            matches = [
+                e
+                for e in store.list()
+                if e.created_at.startswith(prefix) and e.category == args.category
+            ]
+            if args.dry_run:
+                if args.json:
+                    import json
+
+                    print(
+                        json.dumps(
+                            {
+                                "would_delete": len(matches),
+                                "year": args.year,
+                                "category": args.category,
+                            },
+                            indent=2,
+                        )
+                    )
+                    return 0
+                print(
+                    f"Would delete {len(matches)} expense(s) in category "
+                    f"'{args.category}' for {args.year}"
+                )
+                return 0
+            removed = store.delete_filtered(year=args.year, category=args.category)
+            if args.json:
+                import json
+
+                print(
+                    json.dumps(
+                        {
+                            "deleted": removed,
+                            "year": args.year,
+                            "category": args.category,
+                        },
+                        indent=2,
+                    )
+                )
+                return 0
+            print(
+                f"Deleted {removed} expense(s) in category "
+                f"'{args.category}' for {args.year}"
+            )
+            return 0
         if args.year is not None:
             if args.dry_run:
                 count = len([e for e in store.list() if e.created_at[:4] == f"{args.year:04d}"])
