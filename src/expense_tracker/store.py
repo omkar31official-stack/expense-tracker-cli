@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, asdict, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -431,8 +432,8 @@ class ExpenseStore:
                         category=row.get("category") or "uncategorized",
                         created_at=row.get("created_at") or "",
                     )
-                    if expense.amount <= 0:
-                        raise ValueError("amount must be positive")
+                    if not math.isfinite(expense.amount) or expense.amount <= 0:
+                        raise ValueError("amount must be positive and finite")
                     if not expense.description.strip():
                         raise ValueError("description must not be empty")
                 except (AttributeError, KeyError, TypeError, ValueError):
@@ -467,8 +468,8 @@ class ExpenseStore:
         for item in data:
             try:
                 expense = Expense.from_dict(item)
-                if expense.amount <= 0:
-                    raise ValueError("amount must be positive")
+                if not math.isfinite(expense.amount) or expense.amount <= 0:
+                    raise ValueError("amount must be positive and finite")
                 if not expense.description.strip():
                     raise ValueError("description must not be empty")
             except (AttributeError, KeyError, TypeError, ValueError):

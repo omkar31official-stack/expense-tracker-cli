@@ -1421,3 +1421,38 @@ def test_export_amount_range(monkeypatch, tmp_path, capsys):
     assert "Exported 1 expense(s)" in capsys.readouterr().out
     data = json.loads(out.read_text(encoding="utf-8"))
     assert [item["description"] for item in data] == ["Middle"]
+
+
+def test_rejects_non_finite_amounts(monkeypatch, tmp_path, capsys):
+    import pytest
+
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    capsys.readouterr()
+    assert cli.main(["add", "nan", "Coffee"]) == 1
+    assert "must be positive" in capsys.readouterr().err
+    assert cli.main(["add", "inf", "Coffee"]) == 1
+    assert "must be positive" in capsys.readouterr().err
+    assert store.list() == []
+    assert cli.main(["add", "10", "Coffee"]) == 0
+    capsys.readouterr()
+    assert cli.main(["edit", "1", "--amount", "nan"]) == 1
+    assert "must be positive" in capsys.readouterr().err
+    assert cli.main(["budget", "inf", "--month", "2026-01"]) == 1
+    assert "budget must be positive" in capsys.readouterr().err
+    assert store.list_budgets() == {}
+    assert [e.amount for e in store.list()] == [10.0]
+    csv_path = tmp_path / "nan.csv"
+    csv_path.write_text(
+        "created_at,amount,category,description\n"
+        "2026-01-01T00:00:00+00:00,nan,food,Bad\n"
+        "2026-01-02T00:00:00+00:00,5,food,Good\n",
+        encoding="utf-8",
+    )
+    store.clear()
+    with pytest.raises(ValueError):
+        store.import_csv(csv_path)
+    store.clear()
+    capsys.readouterr()
+    assert cli.main(["import", str(csv_path), "--skip-invalid"]) == 0
+    assert "Imported 1 expense(s)" in capsys.readouterr().out
+    assert [e.description for e in store.list()] == ["Good"]

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 from datetime import datetime, timezone
 
@@ -223,8 +224,8 @@ def main(argv: list[str] | None = None) -> int:
     store = ExpenseStore()
 
     if args.command == "add":
-        if args.amount <= 0:
-            print("error: amount must be positive", file=sys.stderr)
+        if not math.isfinite(args.amount) or args.amount <= 0:
+            print("error: amount must be positive and finite", file=sys.stderr)
             return 1
         if not args.description.strip():
             print("error: description must not be empty", file=sys.stderr)
@@ -447,8 +448,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "edit":
-        if args.amount is not None and args.amount <= 0:
-            print("error: amount must be positive", file=sys.stderr)
+        if args.amount is not None and (
+            not math.isfinite(args.amount) or args.amount <= 0
+        ):
+            print("error: amount must be positive and finite", file=sys.stderr)
             return 1
         if args.description is not None and not args.description.strip():
             print("error: description must not be empty", file=sys.stderr)
@@ -865,8 +868,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Budget for {month} cleared" if removed else f"No budget set for {month}.")
             return 0
         if args.amount is not None:
-            if args.amount <= 0:
-                print("error: budget must be positive", file=sys.stderr)
+            if not math.isfinite(args.amount) or args.amount <= 0:
+                print("error: budget must be positive and finite", file=sys.stderr)
                 return 1
             store.set_budget(month, args.amount)
             if args.json:
