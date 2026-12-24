@@ -1514,3 +1514,14 @@ def test_rejects_invalid_year(monkeypatch, tmp_path, capsys):
     assert "--year must be between 1 and 9999" in capsys.readouterr().err
     assert cli.main(["total", "--year", "2026", "--json"]) == 0
     assert '"total": 10.0' in capsys.readouterr().out
+
+
+def test_edit_requires_a_field(monkeypatch, tmp_path, capsys):
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee"])
+    capsys.readouterr()
+    assert cli.main(["edit", "1"]) == 1
+    assert "provide at least one field to update" in capsys.readouterr().err
+    assert cli.main(["edit", "1", "--dry-run"]) == 1
+    assert "provide at least one field to update" in capsys.readouterr().err
+    assert [e.description for e in store.list()] == ["Coffee"]

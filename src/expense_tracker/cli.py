@@ -500,6 +500,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "edit":
+        if (
+            args.amount is None
+            and args.description is None
+            and args.category is None
+            and args.date is None
+        ):
+            print("error: provide at least one field to update", file=sys.stderr)
+            return 1
         if args.amount is not None and (
             not math.isfinite(args.amount) or args.amount <= 0
         ):
