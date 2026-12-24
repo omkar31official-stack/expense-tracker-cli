@@ -394,6 +394,17 @@ class ExpenseStore:
             totals[month] = round(totals.get(month, 0.0) + e.amount, 2)
         return dict(sorted(totals.items()))
 
+    def monthly_counts(self, category: str | None = None) -> dict[str, int]:
+        """Return number of expenses per YYYY-MM month, sorted by month."""
+        counts: dict[str, int] = {}
+        expenses = self._load()
+        if category:
+            expenses = [e for e in expenses if e.category == category]
+        for e in expenses:
+            month = e.created_at[:7] or "unknown"
+            counts[month] = counts.get(month, 0) + 1
+        return dict(sorted(counts.items()))
+
     def export_csv(self, path: Path | str, expenses: list[Expense] | None = None) -> int:
         """Write expenses to a CSV file. Returns the number of rows."""
         import csv

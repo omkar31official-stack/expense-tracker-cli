@@ -1547,3 +1547,26 @@ def test_import_export_errors_are_reported(monkeypatch, tmp_path, capsys):
     assert store.list() == []
     assert cli.main(["export", str(tmp_path)]) == 1
     assert "error:" in capsys.readouterr().err
+
+
+def test_summary_with_count(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "A", "--category", "food", "--date", "2026-01-05"])
+    cli.main(["add", "20", "B", "--category", "travel", "--date", "2026-01-10"])
+    cli.main(["add", "7", "C", "--category", "food", "--date", "2026-02-01"])
+    capsys.readouterr()
+    assert cli.main(["summary", "--year", "2026", "--with-count", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "2026-01": {"total": 30.0, "count": 2},
+        "2026-02": {"total": 7.0, "count": 1},
+    }
+    assert cli.main(["summary", "--category", "food", "--with-count", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "2026-01": {"total": 10.0, "count": 1},
+        "2026-02": {"total": 7.0, "count": 1},
+    }
+    assert cli.main(["summary", "--year", "2026", "--with-count"]) == 0
+    out = capsys.readouterr().out
+    assert "2026-01" in out and "(2)" in out

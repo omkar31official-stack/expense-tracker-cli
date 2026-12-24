@@ -79,6 +79,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_summary.add_argument("--month", help="Only this month (YYYY-MM)")
     p_summary.add_argument("--year", type=int, help="Only this year (YYYY)")
     p_summary.add_argument("--category", help="Only this category")
+    p_summary.add_argument("--with-count", action="store_true", help="Also show number of expenses")
     p_summary.add_argument(
         "--sort",
         choices=["month", "total"],
@@ -592,6 +593,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.year:
             prefix = f"{args.year:04d}-"
             summary = {m: t for m, t in summary.items() if m.startswith(prefix)}
+        counts = store.monthly_counts(args.category) if args.with_count else {}
         if args.sort == "total":
             summary = dict(sorted(summary.items(), key=lambda item: (-item[1], item[0])))
         if not summary:
@@ -600,10 +602,20 @@ def main(argv: list[str] | None = None) -> int:
         if args.json:
             import json
 
+            if args.with_count:
+                payload = {
+                    month: {"total": total, "count": counts.get(month, 0)}
+                    for month, total in summary.items()
+                }
+                print(json.dumps(payload, indent=2))
+                return 0
             print(json.dumps(summary, indent=2))
             return 0
         for month, total in summary.items():
-            print(f"{month}  {total:8.2f}")
+            if args.with_count:
+                print(f"{month}  {total:8.2f}  ({counts.get(month, 0)})")
+            else:
+                print(f"{month}  {total:8.2f}")
         return 0
 
     if args.command == "export":

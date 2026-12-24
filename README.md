@@ -141,6 +141,9 @@ expense summary --category food
 # Sort monthly summary by total spent
 expense summary --sort total
 
+# Also show the number of expenses per month
+expense summary --with-count
+
 # Monthly report for one category
 expense report --month 2026-01 --category food
 
