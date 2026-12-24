@@ -1570,3 +1570,25 @@ def test_summary_with_count(monkeypatch, tmp_path, capsys):
     assert cli.main(["summary", "--year", "2026", "--with-count"]) == 0
     out = capsys.readouterr().out
     assert "2026-01" in out and "(2)" in out
+
+
+def test_amount_filter_validation(monkeypatch, tmp_path, capsys):
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "25", "Coffee"])
+    capsys.readouterr()
+    assert cli.main(["list", "--min-amount", "50", "--max-amount", "10"]) == 1
+    assert "--min-amount must be <= --max-amount" in capsys.readouterr().err
+    assert cli.main(["find", "coffee", "--min-amount", "nan"]) == 1
+    assert "amount filters must be finite" in capsys.readouterr().err
+    assert cli.main(["total", "--max-amount", "inf"]) == 1
+    assert "amount filters must be finite" in capsys.readouterr().err
+    assert cli.main(["stats", "--min-amount", "100", "--max-amount", "5"]) == 1
+    assert "--min-amount must be <= --max-amount" in capsys.readouterr().err
+    assert cli.main(["top", "--min-amount", "100", "--max-amount", "5"]) == 1
+    assert "--min-amount must be <= --max-amount" in capsys.readouterr().err
+    out = tmp_path / "r.csv"
+    assert cli.main(["export", str(out), "--min-amount", "100", "--max-amount", "5"]) == 1
+    assert "--min-amount must be <= --max-amount" in capsys.readouterr().err
+    assert not out.exists()
+    assert cli.main(["total", "--min-amount", "10", "--max-amount", "30", "--json"]) == 0
+    assert '"total": 25.0' in capsys.readouterr().out

@@ -227,6 +227,16 @@ def main(argv: list[str] | None = None) -> int:
     if year is not None and not (1 <= year <= 9999):
         print("error: --year must be between 1 and 9999", file=sys.stderr)
         return 1
+    min_amount = getattr(args, "min_amount", None)
+    max_amount = getattr(args, "max_amount", None)
+    if (min_amount is not None and not math.isfinite(min_amount)) or (
+        max_amount is not None and not math.isfinite(max_amount)
+    ):
+        print("error: amount filters must be finite numbers", file=sys.stderr)
+        return 1
+    if min_amount is not None and max_amount is not None and min_amount > max_amount:
+        print("error: --min-amount must be <= --max-amount", file=sys.stderr)
+        return 1
     store = ExpenseStore()
 
     if args.command == "add":
