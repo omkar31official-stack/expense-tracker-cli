@@ -618,21 +618,29 @@ def main(argv: list[str] | None = None) -> int:
             expenses = [e for e in expenses if e.amount >= args.min_amount]
         if args.max_amount is not None:
             expenses = [e for e in expenses if e.amount <= args.max_amount]
-        if args.format == "json":
-            count = store.export_json(args.path, expenses)
-        else:
-            count = store.export_csv(args.path, expenses)
+        try:
+            if args.format == "json":
+                count = store.export_json(args.path, expenses)
+            else:
+                count = store.export_csv(args.path, expenses)
+        except OSError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
         print(f"Exported {count} expense(s) to {args.path}")
         return 0
 
     if args.command == "import":
         importer = store.import_json if args.format == "json" else store.import_csv
-        count = importer(
-            args.path,
-            dry_run=args.dry_run,
-            skip_duplicates=args.skip_duplicates,
-            skip_invalid=args.skip_invalid,
-        )
+        try:
+            count = importer(
+                args.path,
+                dry_run=args.dry_run,
+                skip_duplicates=args.skip_duplicates,
+                skip_invalid=args.skip_invalid,
+            )
+        except (OSError, ValueError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
         if args.json:
             import json
 

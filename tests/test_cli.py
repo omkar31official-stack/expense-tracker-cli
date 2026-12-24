@@ -1525,3 +1525,25 @@ def test_edit_requires_a_field(monkeypatch, tmp_path, capsys):
     assert cli.main(["edit", "1", "--dry-run"]) == 1
     assert "provide at least one field to update" in capsys.readouterr().err
     assert [e.description for e in store.list()] == ["Coffee"]
+
+
+def test_import_export_errors_are_reported(monkeypatch, tmp_path, capsys):
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    capsys.readouterr()
+    assert cli.main(["import", str(tmp_path / "missing.csv")]) == 1
+    assert "error:" in capsys.readouterr().err
+    bad = tmp_path / "bad.json"
+    bad.write_text("{not json", encoding="utf-8")
+    assert cli.main(["import", str(bad), "--format", "json"]) == 1
+    assert "error:" in capsys.readouterr().err
+    bad_csv = tmp_path / "bad.csv"
+    bad_csv.write_text(
+        "created_at,amount,category,description\n"
+        "2026-01-01T00:00:00+00:00,-5,food,Neg\n",
+        encoding="utf-8",
+    )
+    assert cli.main(["import", str(bad_csv)]) == 1
+    assert "error:" in capsys.readouterr().err
+    assert store.list() == []
+    assert cli.main(["export", str(tmp_path)]) == 1
+    assert "error:" in capsys.readouterr().err
