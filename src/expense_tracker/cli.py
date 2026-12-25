@@ -113,6 +113,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_report.add_argument("--month", help="Month in YYYY-MM (default: current month)")
     p_report.add_argument("--year", type=int, help="Whole year (YYYY)")
     p_report.add_argument("--category", help="Only this category")
+    p_report.add_argument("--min-amount", type=float, help="Only include amounts >= this")
+    p_report.add_argument("--max-amount", type=float, help="Only include amounts <= this")
     p_report.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_daily = sub.add_parser("daily", help="Show total spent per day for a month")
@@ -845,7 +847,12 @@ def main(argv: list[str] | None = None) -> int:
             print("error: use --month or --year, not both", file=sys.stderr)
             return 1
         if args.year is not None:
-            r = store.yearly_report(args.year, args.category)
+            r = store.yearly_report(
+                args.year,
+                args.category,
+                min_amount=args.min_amount,
+                max_amount=args.max_amount,
+            )
             if args.json:
                 import json
 
@@ -858,7 +865,12 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  {category:15} {total:8.2f}")
             return 0
         month = args.month or datetime.now(timezone.utc).strftime("%Y-%m")
-        r = store.report(month, args.category)
+        r = store.report(
+            month,
+            args.category,
+            min_amount=args.min_amount,
+            max_amount=args.max_amount,
+        )
         if args.json:
             import json
 

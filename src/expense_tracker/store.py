@@ -265,11 +265,21 @@ class ExpenseStore:
         self._save(kept)
         return removed
 
-    def report(self, month: str, category: str | None = None) -> dict:
+    def report(
+        self,
+        month: str,
+        category: str | None = None,
+        min_amount: float | None = None,
+        max_amount: float | None = None,
+    ) -> dict:
         """Return a summary for a month: count, total and per-category totals."""
         expenses = self.in_month(month)
         if category:
             expenses = [e for e in expenses if e.category == category]
+        if min_amount is not None:
+            expenses = [e for e in expenses if e.amount >= min_amount]
+        if max_amount is not None:
+            expenses = [e for e in expenses if e.amount <= max_amount]
         totals: dict[str, float] = {}
         for e in expenses:
             totals[e.category] = round(totals.get(e.category, 0.0) + e.amount, 2)
@@ -280,12 +290,22 @@ class ExpenseStore:
             "categories": dict(sorted(totals.items())),
         }
 
-    def yearly_report(self, year: int, category: str | None = None) -> dict:
+    def yearly_report(
+        self,
+        year: int,
+        category: str | None = None,
+        min_amount: float | None = None,
+        max_amount: float | None = None,
+    ) -> dict:
         """Return a summary for a year: count, total, monthly and category totals."""
         prefix = f"{year:04d}-"
         expenses = [e for e in self._load() if e.created_at.startswith(prefix)]
         if category:
             expenses = [e for e in expenses if e.category == category]
+        if min_amount is not None:
+            expenses = [e for e in expenses if e.amount >= min_amount]
+        if max_amount is not None:
+            expenses = [e for e in expenses if e.amount <= max_amount]
         months: dict[str, float] = {}
         categories: dict[str, float] = {}
         for e in expenses:

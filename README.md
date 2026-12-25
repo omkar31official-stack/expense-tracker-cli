@@ -147,6 +147,9 @@ expense summary --with-count
 # Monthly report for one category
 expense report --month 2026-01 --category food
 
+# Report only expenses in an amount range
+expense report --month 2026-01 --min-amount 10 --max-amount 100
+
 # Yearly report with monthly and category totals
 expense report --year 2026
 

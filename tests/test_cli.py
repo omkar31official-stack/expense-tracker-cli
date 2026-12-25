@@ -1696,3 +1696,31 @@ def test_import_validates_created_at(monkeypatch, tmp_path, capsys):
     assert cli.main(["import", str(json_path), "--format", "json", "--skip-invalid"]) == 0
     assert [e.description for e in store.list()] == ["Good"]
     assert store.list()[0].created_at == "2026-02-01"
+
+
+def test_report_amount_range(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "5", "Tea", "--category", "food", "--date", "2026-01-05"])
+    cli.main(["add", "50", "Dinner", "--category", "travel", "--date", "2026-01-10"])
+    cli.main(["add", "5", "Bus", "--category", "food", "--date", "2026-02-01"])
+    cli.main(["add", "500", "Flight", "--category", "travel", "--date", "2026-02-10"])
+    capsys.readouterr()
+    assert cli.main(
+        ["report", "--month", "2026-01", "--min-amount", "10", "--max-amount", "100", "--json"]
+    ) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "month": "2026-01",
+        "count": 1,
+        "total": 50.0,
+        "categories": {"travel": 50.0},
+    }
+    assert cli.main(["report", "--year", "2026", "--max-amount", "100", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "year": 2026,
+        "count": 3,
+        "total": 60.0,
+        "months": {"2026-01": 55.0, "2026-02": 5.0},
+        "categories": {"food": 10.0, "travel": 50.0},
+    }
