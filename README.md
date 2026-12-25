@@ -1,7 +1,20 @@
 # Expense Tracker CLI
 
-A small, dependency-free command-line tool to track your personal expenses.
-Data is stored locally in a JSON file, so it is private and easy to back up.
+Expense Tracker CLI is a small, dependency-free command-line tool for recording
+and reviewing your personal expenses. It is built for people who want a fast,
+local-first alternative to spreadsheet or cloud expense apps: no account, no
+network connection, and no telemetry.
+
+Expenses are stored in a plain JSON file on your own machine, so your data
+stays private and is easy to back up or move between computers. The CLI covers
+day-to-day tracking as well as lightweight reporting:
+
+- Add, list, edit, find, and delete expenses with date, category, and amount filters
+- Summaries and reports by day, week, month, year, and category
+- Monthly budgets with remaining-balance tracking
+- Duplicate detection for reviewing imported or repeated entries
+- CSV and JSON import/export, including dry runs and duplicate skipping
+- Machine-readable `--json` output on commands for scripting
 
 ## Install (dev)
 
@@ -213,3 +226,7 @@ python -m pytest
 
 Tracking day-to-day spending is a common problem and most existing tools are
 overkill or cloud-bound. This is a minimal, local-first alternative.
+
+## License
+
+Expense Tracker CLI is released under the [MIT License](LICENSE).
