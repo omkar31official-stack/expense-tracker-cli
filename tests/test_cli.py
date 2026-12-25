@@ -1592,3 +1592,23 @@ def test_amount_filter_validation(monkeypatch, tmp_path, capsys):
     assert not out.exists()
     assert cli.main(["total", "--min-amount", "10", "--max-amount", "30", "--json"]) == 0
     assert '"total": 25.0' in capsys.readouterr().out
+
+
+def test_edit_dry_run_json(monkeypatch, tmp_path, capsys):
+    import json
+
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee", "--category", "food", "--date", "2026-01-05"])
+    capsys.readouterr()
+    assert cli.main(["edit", "1", "--amount", "12.5", "--dry-run", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data == {
+        "would_update": {
+            "index": 1,
+            "amount": 12.5,
+            "description": "Coffee",
+            "category": "food",
+            "date": "2026-01-05",
+        }
+    }
+    assert [(e.amount, e.description) for e in store.list()] == [(10.0, "Coffee")]

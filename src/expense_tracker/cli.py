@@ -551,6 +551,24 @@ def main(argv: list[str] | None = None) -> int:
             new_desc = new_description if new_description is not None else e.description
             new_cat = new_category if new_category is not None else e.category
             new_date = new_date if new_date is not None else e.created_at[:10]
+            if args.json:
+                import json
+
+                print(
+                    json.dumps(
+                        {
+                            "would_update": {
+                                "index": args.index,
+                                "amount": new_amount,
+                                "description": new_desc,
+                                "category": new_cat,
+                                "date": new_date,
+                            }
+                        },
+                        indent=2,
+                    )
+                )
+                return 0
             print(
                 f"Would update #{args.index}: {new_desc} ({new_amount:.2f}) "
                 f"[{new_cat}] on {new_date}"
