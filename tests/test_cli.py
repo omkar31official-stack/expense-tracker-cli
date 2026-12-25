@@ -1612,3 +1612,43 @@ def test_edit_dry_run_json(monkeypatch, tmp_path, capsys):
         }
     }
     assert [(e.amount, e.description) for e in store.list()] == [(10.0, "Coffee")]
+
+
+def test_import_is_atomic_on_failure(monkeypatch, tmp_path, capsys):
+    import json
+
+    import pytest
+
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    csv_path = tmp_path / "partial.csv"
+    csv_path.write_text(
+        "created_at,amount,category,description\n"
+        "2026-01-01T00:00:00+00:00,10,food,Good\n"
+        "2026-01-02T00:00:00+00:00,-5,food,Bad\n",
+        encoding="utf-8",
+    )
+    capsys.readouterr()
+    with pytest.raises(ValueError):
+        store.import_csv(csv_path)
+    assert store.list() == []
+    assert cli.main(["import", str(csv_path)]) == 1
+    assert "error:" in capsys.readouterr().err
+    assert store.list() == []
+    json_path = tmp_path / "partial.json"
+    json_path.write_text(
+        json.dumps(
+            [
+                {"amount": 10, "description": "Good", "category": "food", "created_at": "2026-01-01T00:00:00+00:00"},
+                {"amount": -1, "description": "Bad", "category": "food", "created_at": "2026-01-02T00:00:00+00:00"},
+            ]
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError):
+        store.import_json(json_path)
+    assert store.list() == []
+    assert cli.main(["import", str(json_path), "--format", "json"]) == 1
+    assert store.list() == []
+    capsys.readouterr()
+    assert cli.main(["import", str(csv_path), "--skip-invalid"]) == 0
+    assert [e.description for e in store.list()] == ["Good"]

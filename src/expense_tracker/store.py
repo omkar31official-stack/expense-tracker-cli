@@ -437,10 +437,12 @@ class ExpenseStore:
         """Import expenses from a CSV file. Returns the number of rows imported."""
         import csv
 
+        existing = self._load()
         seen = {
             (e.created_at, e.amount, e.category, e.description.lower())
-            for e in self._load()
+            for e in existing
         } if skip_duplicates else set()
+        to_add: list[Expense] = []
         added = 0
         with open(path, newline="", encoding="utf-8") as fh:
             reader = csv.DictReader(fh)
@@ -463,10 +465,11 @@ class ExpenseStore:
                 key = (expense.created_at, expense.amount, expense.category, expense.description.lower())
                 if skip_duplicates and key in seen:
                     continue
-                if not dry_run:
-                    self.add(expense)
                 seen.add(key)
+                to_add.append(expense)
                 added += 1
+        if not dry_run and to_add:
+            self._save(existing + to_add)
         return added
 
     def import_json(
@@ -480,10 +483,12 @@ class ExpenseStore:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         if not isinstance(data, list):
             raise ValueError("JSON import expects a list of expenses")
+        existing = self._load()
         seen = {
             (e.created_at, e.amount, e.category, e.description.lower())
-            for e in self._load()
+            for e in existing
         } if skip_duplicates else set()
+        to_add: list[Expense] = []
         added = 0
         for item in data:
             try:
@@ -499,8 +504,9 @@ class ExpenseStore:
             key = (expense.created_at, expense.amount, expense.category, expense.description.lower())
             if skip_duplicates and key in seen:
                 continue
-            if not dry_run:
-                self.add(expense)
             seen.add(key)
+            to_add.append(expense)
             added += 1
+        if not dry_run and to_add:
+            self._save(existing + to_add)
         return added
