@@ -11,6 +11,21 @@ from pathlib import Path
 DEFAULT_DATA_FILE = Path(__file__).resolve().parent.parent / "data.json"
 
 
+def _normalize_created_at(value: object) -> str:
+    """Validate an imported timestamp, defaulting blank values to now."""
+    if value is None:
+        return datetime.now(timezone.utc).isoformat()
+    if not isinstance(value, str):
+        raise ValueError("created_at must be an ISO date or datetime")
+    if not value.strip():
+        return datetime.now(timezone.utc).isoformat()
+    try:
+        datetime.fromisoformat(value)
+    except ValueError as exc:
+        raise ValueError("created_at must be an ISO date or datetime") from exc
+    return value
+
+
 @dataclass
 class Expense:
     amount: float
@@ -452,7 +467,7 @@ class ExpenseStore:
                         amount=float(row["amount"]),
                         description=row["description"],
                         category=row.get("category") or "uncategorized",
-                        created_at=row.get("created_at") or "",
+                        created_at=_normalize_created_at(row.get("created_at")),
                     )
                     if not math.isfinite(expense.amount) or expense.amount <= 0:
                         raise ValueError("amount must be positive and finite")
@@ -493,6 +508,7 @@ class ExpenseStore:
         for item in data:
             try:
                 expense = Expense.from_dict(item)
+                expense.created_at = _normalize_created_at(expense.created_at)
                 if not math.isfinite(expense.amount) or expense.amount <= 0:
                     raise ValueError("amount must be positive and finite")
                 if not expense.description.strip():

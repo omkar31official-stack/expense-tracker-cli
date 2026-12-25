@@ -1652,3 +1652,47 @@ def test_import_is_atomic_on_failure(monkeypatch, tmp_path, capsys):
     capsys.readouterr()
     assert cli.main(["import", str(csv_path), "--skip-invalid"]) == 0
     assert [e.description for e in store.list()] == ["Good"]
+
+
+def test_import_validates_created_at(monkeypatch, tmp_path, capsys):
+    import json
+    from datetime import datetime
+
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    csv_path = tmp_path / "dates.csv"
+    csv_path.write_text(
+        "created_at,amount,category,description\n"
+        "not-a-date,10,food,Bad date\n"
+        "2026-01-05T00:00:00+00:00,5,food,Good date\n",
+        encoding="utf-8",
+    )
+    capsys.readouterr()
+    assert cli.main(["import", str(csv_path), "--skip-invalid"]) == 0
+    assert "Imported 1 expense(s)" in capsys.readouterr().out
+    assert [e.description for e in store.list()] == ["Good date"]
+    store.clear()
+    blank_csv = tmp_path / "blank.csv"
+    blank_csv.write_text(
+        "created_at,amount,category,description\n"
+        ",10,food,No date\n",
+        encoding="utf-8",
+    )
+    assert cli.main(["import", str(blank_csv)]) == 0
+    expense = store.list()[0]
+    assert expense.description == "No date"
+    assert datetime.fromisoformat(expense.created_at)
+    store.clear()
+    json_path = tmp_path / "dates.json"
+    json_path.write_text(
+        json.dumps(
+            [
+                {"amount": 10, "description": "Bad", "category": "food", "created_at": "13-13-2026"},
+                {"amount": 5, "description": "Good", "category": "food", "created_at": "2026-02-01"},
+            ]
+        ),
+        encoding="utf-8",
+    )
+    capsys.readouterr()
+    assert cli.main(["import", str(json_path), "--format", "json", "--skip-invalid"]) == 0
+    assert [e.description for e in store.list()] == ["Good"]
+    assert store.list()[0].created_at == "2026-02-01"
