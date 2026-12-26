@@ -139,6 +139,10 @@ expense weekly --year 2026
 # Show weekly totals for one category
 expense weekly --month 2026-01 --category food
 
+# Only include expenses in an amount range
+expense daily --month 2026-01 --min-amount 10 --max-amount 100
+expense weekly --month 2026-01 --min-amount 10 --max-amount 100
+
 # Show every configured monthly budget
 expense budget --list
 

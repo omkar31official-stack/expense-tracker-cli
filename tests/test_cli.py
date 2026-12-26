@@ -1877,3 +1877,29 @@ def test_summary_amount_range(monkeypatch, tmp_path, capsys):
         "2026-01": 50.0,
         "2026-02": 120.0,
     }
+
+
+def test_daily_weekly_amount_range(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "5", "A", "--date", "2026-01-05"])
+    cli.main(["add", "20", "B", "--date", "2026-01-05"])
+    cli.main(["add", "50", "C", "--date", "2026-01-06"])
+    cli.main(["add", "500", "D", "--date", "2026-01-12"])
+    capsys.readouterr()
+    assert cli.main(
+        ["daily", "--month", "2026-01", "--min-amount", "10", "--max-amount", "60", "--json"]
+    ) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "2026-01-05": 20.0,
+        "2026-01-06": 50.0,
+    }
+    assert cli.main(
+        ["weekly", "--month", "2026-01", "--min-amount", "10", "--max-amount", "60", "--json"]
+    ) == 0
+    assert json.loads(capsys.readouterr().out) == {"2026-W02": 70.0}
+    assert cli.main(
+        ["daily", "--year", "2026", "--min-amount", "100", "--json"]
+    ) == 0
+    assert json.loads(capsys.readouterr().out) == {"2026-01-12": 500.0}

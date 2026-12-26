@@ -319,24 +319,44 @@ class ExpenseStore:
             "categories": dict(sorted(categories.items())),
         }
 
-    def daily_totals(self, month: str, category: str | None = None) -> dict[str, float]:
+    def daily_totals(
+        self,
+        month: str,
+        category: str | None = None,
+        min_amount: float | None = None,
+        max_amount: float | None = None,
+    ) -> dict[str, float]:
         """Return total spent per day (YYYY-MM-DD) for the given month."""
         totals: dict[str, float] = {}
         expenses = self.in_month(month)
         if category:
             expenses = [e for e in expenses if e.category == category]
+        if min_amount is not None:
+            expenses = [e for e in expenses if e.amount >= min_amount]
+        if max_amount is not None:
+            expenses = [e for e in expenses if e.amount <= max_amount]
         for e in expenses:
             day = e.created_at[:10]
             totals[day] = round(totals.get(day, 0.0) + e.amount, 2)
         return dict(sorted(totals.items()))
 
-    def daily_totals_year(self, year: int, category: str | None = None) -> dict[str, float]:
+    def daily_totals_year(
+        self,
+        year: int,
+        category: str | None = None,
+        min_amount: float | None = None,
+        max_amount: float | None = None,
+    ) -> dict[str, float]:
         """Return total spent per day (YYYY-MM-DD) for the given year."""
         prefix = f"{year:04d}-"
         totals: dict[str, float] = {}
         expenses = [e for e in self._load() if e.created_at.startswith(prefix)]
         if category:
             expenses = [e for e in expenses if e.category == category]
+        if min_amount is not None:
+            expenses = [e for e in expenses if e.amount >= min_amount]
+        if max_amount is not None:
+            expenses = [e for e in expenses if e.amount <= max_amount]
         for e in expenses:
             day = e.created_at[:10]
             totals[day] = round(totals.get(day, 0.0) + e.amount, 2)
@@ -347,6 +367,8 @@ class ExpenseStore:
         month: str | None = None,
         year: int | None = None,
         category: str | None = None,
+        min_amount: float | None = None,
+        max_amount: float | None = None,
     ) -> dict[str, float]:
         """Return total spent per ISO week (YYYY-Www) for a month or year."""
         expenses = self._load()
@@ -357,6 +379,10 @@ class ExpenseStore:
             expenses = [e for e in expenses if e.created_at.startswith(prefix)]
         if category:
             expenses = [e for e in expenses if e.category == category]
+        if min_amount is not None:
+            expenses = [e for e in expenses if e.amount >= min_amount]
+        if max_amount is not None:
+            expenses = [e for e in expenses if e.amount <= max_amount]
         totals: dict[str, float] = {}
         for e in expenses:
             try:

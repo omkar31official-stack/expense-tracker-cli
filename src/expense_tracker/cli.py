@@ -125,12 +125,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_daily.add_argument("--month", help="Month in YYYY-MM (default: current month)")
     p_daily.add_argument("--year", type=int, help="Whole year (YYYY)")
     p_daily.add_argument("--category", help="Only this category")
+    p_daily.add_argument("--min-amount", type=float, help="Only include amounts >= this")
+    p_daily.add_argument("--max-amount", type=float, help="Only include amounts <= this")
     p_daily.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_weekly = sub.add_parser("weekly", help="Show total spent per ISO week")
     p_weekly.add_argument("--month", help="Month in YYYY-MM (default: current month)")
     p_weekly.add_argument("--year", type=int, help="Whole year (YYYY)")
     p_weekly.add_argument("--category", help="Only this category")
+    p_weekly.add_argument("--min-amount", type=float, help="Only include amounts >= this")
+    p_weekly.add_argument("--max-amount", type=float, help="Only include amounts <= this")
     p_weekly.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_dups = sub.add_parser("duplicates", help="List expenses that look duplicated")
@@ -882,10 +886,20 @@ def main(argv: list[str] | None = None) -> int:
             print("error: use --month or --year, not both", file=sys.stderr)
             return 1
         if args.year is not None:
-            totals = store.weekly_totals(year=args.year, category=args.category)
+            totals = store.weekly_totals(
+                year=args.year,
+                category=args.category,
+                min_amount=args.min_amount,
+                max_amount=args.max_amount,
+            )
         else:
             month = args.month or datetime.now(timezone.utc).strftime("%Y-%m")
-            totals = store.weekly_totals(month=month, category=args.category)
+            totals = store.weekly_totals(
+                month=month,
+                category=args.category,
+                min_amount=args.min_amount,
+                max_amount=args.max_amount,
+            )
         if not totals:
             if args.json:
                 import json
@@ -947,10 +961,20 @@ def main(argv: list[str] | None = None) -> int:
             print("error: use --month or --year, not both", file=sys.stderr)
             return 1
         if args.year is not None:
-            totals = store.daily_totals_year(args.year, args.category)
+            totals = store.daily_totals_year(
+                args.year,
+                args.category,
+                min_amount=args.min_amount,
+                max_amount=args.max_amount,
+            )
         else:
             month = args.month or datetime.now(timezone.utc).strftime("%Y-%m")
-            totals = store.daily_totals(month, args.category)
+            totals = store.daily_totals(
+                month,
+                args.category,
+                min_amount=args.min_amount,
+                max_amount=args.max_amount,
+            )
         if not totals:
             if args.json:
                 import json
