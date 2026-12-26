@@ -1794,3 +1794,26 @@ def test_duplicates_by_category(monkeypatch, tmp_path, capsys):
     assert [e["category"] for e in groups[0]] == ["food", "food"]
     assert cli.main(["duplicates", "--category", "travel", "--by-category"]) == 0
     assert "No duplicates found." in capsys.readouterr().out
+
+
+def test_categories_amount_range(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "5", "Tea", "--category", "food"])
+    cli.main(["add", "20", "Dinner", "--category", "food"])
+    cli.main(["add", "50", "Flight", "--category", "travel"])
+    capsys.readouterr()
+    assert cli.main(
+        ["categories", "--min-amount", "10", "--max-amount", "30", "--with-count", "--json"]
+    ) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "food": {"total": 20.0, "count": 1}
+    }
+    assert cli.main(["categories", "--min-amount", "10", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "food": 20.0,
+        "travel": 50.0,
+    }
+    assert cli.main(["categories", "--min-amount", "100", "--json"]) == 0
+    assert "No expenses yet." in capsys.readouterr().out

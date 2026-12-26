@@ -393,24 +393,44 @@ class ExpenseStore:
     def by_category(self, category: str) -> list[Expense]:
         return [e for e in self._load() if e.category == category]
 
-    def category_totals(self, month: str | None = None, year: int | None = None) -> dict[str, float]:
+    def category_totals(
+        self,
+        month: str | None = None,
+        year: int | None = None,
+        min_amount: float | None = None,
+        max_amount: float | None = None,
+    ) -> dict[str, float]:
         """Return total spent per category, sorted by category name."""
         totals: dict[str, float] = {}
         expenses = self.in_month(month) if month else self._load()
         if year is not None:
             prefix = f"{year:04d}-"
             expenses = [e for e in expenses if e.created_at.startswith(prefix)]
+        if min_amount is not None:
+            expenses = [e for e in expenses if e.amount >= min_amount]
+        if max_amount is not None:
+            expenses = [e for e in expenses if e.amount <= max_amount]
         for e in expenses:
             totals[e.category] = round(totals.get(e.category, 0.0) + e.amount, 2)
         return dict(sorted(totals.items()))
 
-    def category_counts(self, month: str | None = None, year: int | None = None) -> dict[str, int]:
+    def category_counts(
+        self,
+        month: str | None = None,
+        year: int | None = None,
+        min_amount: float | None = None,
+        max_amount: float | None = None,
+    ) -> dict[str, int]:
         """Return number of expenses per category, sorted by category name."""
         counts: dict[str, int] = {}
         expenses = self.in_month(month) if month else self._load()
         if year is not None:
             prefix = f"{year:04d}-"
             expenses = [e for e in expenses if e.created_at.startswith(prefix)]
+        if min_amount is not None:
+            expenses = [e for e in expenses if e.amount >= min_amount]
+        if max_amount is not None:
+            expenses = [e for e in expenses if e.amount <= max_amount]
         for e in expenses:
             counts[e.category] = counts.get(e.category, 0) + 1
         return dict(sorted(counts.items()))

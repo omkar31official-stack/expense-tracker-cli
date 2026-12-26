@@ -92,6 +92,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_categories.add_argument("--month", help="Only this month (YYYY-MM)")
     p_categories.add_argument("--year", type=int, help="Only this year (YYYY)")
     p_categories.add_argument("--with-count", action="store_true", help="Also show number of expenses")
+    p_categories.add_argument("--min-amount", type=float, help="Only include amounts >= this")
+    p_categories.add_argument("--max-amount", type=float, help="Only include amounts <= this")
     p_categories.add_argument(
         "--sort",
         choices=["name", "total", "count"],
@@ -700,9 +702,19 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "categories":
-        totals = store.category_totals(args.month, args.year)
+        totals = store.category_totals(
+            args.month,
+            args.year,
+            min_amount=args.min_amount,
+            max_amount=args.max_amount,
+        )
         counts = (
-            store.category_counts(args.month, args.year)
+            store.category_counts(
+                args.month,
+                args.year,
+                min_amount=args.min_amount,
+                max_amount=args.max_amount,
+            )
             if args.sort == "count" or args.with_count
             else {}
         )

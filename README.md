@@ -76,6 +76,9 @@ expense categories --sort count
 # Also show the number of expenses per category
 expense categories --with-count
 
+# Only count expenses in an amount range
+expense categories --min-amount 10 --max-amount 100
+
 # Show stats for one year
 expense stats --year 2026
 
