@@ -373,6 +373,7 @@ class ExpenseStore:
         category: str | None = None,
         min_count: int = 2,
         year: int | None = None,
+        by_category: bool = False,
     ) -> list[list[Expense]]:
         """Return groups of expenses that share the same amount and description."""
         groups: dict[tuple, list[Expense]] = {}
@@ -383,7 +384,10 @@ class ExpenseStore:
         if category:
             expenses = [e for e in expenses if e.category == category]
         for e in expenses:
-            groups.setdefault((e.amount, e.description.lower()), []).append(e)
+            key: tuple = (e.amount, e.description.lower())
+            if by_category:
+                key = (e.amount, e.description.lower(), e.category)
+            groups.setdefault(key, []).append(e)
         return [g for g in groups.values() if len(g) >= min_count]
 
     def by_category(self, category: str) -> list[Expense]:

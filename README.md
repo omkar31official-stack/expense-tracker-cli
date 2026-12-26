@@ -64,6 +64,9 @@ expense find lunch --min-amount 5 --max-amount 20
 # Show duplicates in one category
 expense duplicates --category food
 
+# Only flag duplicates within the same category
+expense duplicates --by-category
+
 # Show category totals for one year
 expense categories --year 2026
 

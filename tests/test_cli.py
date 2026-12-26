@@ -1775,3 +1775,22 @@ def test_import_trims_and_validates_fields(monkeypatch, tmp_path, capsys):
     assert cli.main(["import", str(json_path), "--format", "json", "--skip-invalid"]) == 0
     assert "Imported 1 expense(s)" in capsys.readouterr().out
     assert [(e.description, e.category) for e in store.list()] == [("Tea", "drinks")]
+
+
+def test_duplicates_by_category(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Tea", "--category", "food"])
+    cli.main(["add", "10", "Tea", "--category", "travel"])
+    cli.main(["add", "10", "Tea", "--category", "food"])
+    capsys.readouterr()
+    assert cli.main(["duplicates", "--json"]) == 0
+    groups = json.loads(capsys.readouterr().out)
+    assert len(groups) == 1 and len(groups[0]) == 3
+    assert cli.main(["duplicates", "--by-category", "--json"]) == 0
+    groups = json.loads(capsys.readouterr().out)
+    assert len(groups) == 1
+    assert [e["category"] for e in groups[0]] == ["food", "food"]
+    assert cli.main(["duplicates", "--category", "travel", "--by-category"]) == 0
+    assert "No duplicates found." in capsys.readouterr().out

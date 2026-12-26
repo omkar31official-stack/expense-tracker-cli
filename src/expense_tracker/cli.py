@@ -135,6 +135,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_dups.add_argument("--category", help="Only this category")
     p_dups.add_argument("--min-count", type=int, default=2, help="Minimum copies to report (default 2)")
     p_dups.add_argument(
+        "--by-category",
+        action="store_true",
+        help="Only group expenses within the same category",
+    )
+    p_dups.add_argument(
         "--sort",
         choices=["count", "amount"],
         help="Sort groups by number of copies or amount (descending)",
@@ -906,7 +911,13 @@ def main(argv: list[str] | None = None) -> int:
         if args.min_count < 2:
             print("error: --min-count must be at least 2", file=sys.stderr)
             return 1
-        groups = store.duplicates(args.month, args.category, args.min_count, args.year)
+        groups = store.duplicates(
+            args.month,
+            args.category,
+            args.min_count,
+            args.year,
+            by_category=args.by_category,
+        )
         if args.sort == "count":
             groups = sorted(groups, key=lambda g: (-len(g), -g[0].amount))
         elif args.sort == "amount":
