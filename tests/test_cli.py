@@ -1724,3 +1724,21 @@ def test_report_amount_range(monkeypatch, tmp_path, capsys):
         "months": {"2026-01": 55.0, "2026-02": 5.0},
         "categories": {"food": 10.0, "travel": 50.0},
     }
+
+
+def test_import_requires_required_columns(monkeypatch, tmp_path, capsys):
+    import pytest
+
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    csv_path = tmp_path / "wrong_headers.csv"
+    csv_path.write_text(
+        "date,value,note\n"
+        "2026-01-01,10,Coffee\n",
+        encoding="utf-8",
+    )
+    capsys.readouterr()
+    with pytest.raises(ValueError):
+        store.import_csv(csv_path)
+    assert cli.main(["import", str(csv_path), "--skip-invalid", "--dry-run"]) == 1
+    assert "amount and description" in capsys.readouterr().err
+    assert store.list() == []

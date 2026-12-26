@@ -481,6 +481,9 @@ class ExpenseStore:
         added = 0
         with open(path, newline="", encoding="utf-8") as fh:
             reader = csv.DictReader(fh)
+            fields = reader.fieldnames or []
+            if "amount" not in fields or "description" not in fields:
+                raise ValueError("CSV must include amount and description columns")
             for row in reader:
                 try:
                     expense = Expense(
