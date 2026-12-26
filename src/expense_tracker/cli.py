@@ -80,6 +80,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_summary.add_argument("--year", type=int, help="Only this year (YYYY)")
     p_summary.add_argument("--category", help="Only this category")
     p_summary.add_argument("--with-count", action="store_true", help="Also show number of expenses")
+    p_summary.add_argument("--min-amount", type=float, help="Only include amounts >= this")
+    p_summary.add_argument("--max-amount", type=float, help="Only include amounts <= this")
     p_summary.add_argument(
         "--sort",
         choices=["month", "total"],
@@ -634,13 +636,25 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "summary":
-        summary = store.monthly_summary(args.category)
+        summary = store.monthly_summary(
+            args.category,
+            min_amount=args.min_amount,
+            max_amount=args.max_amount,
+        )
         if args.month:
             summary = {m: t for m, t in summary.items() if m == args.month}
         if args.year:
             prefix = f"{args.year:04d}-"
             summary = {m: t for m, t in summary.items() if m.startswith(prefix)}
-        counts = store.monthly_counts(args.category) if args.with_count else {}
+        counts = (
+            store.monthly_counts(
+                args.category,
+                min_amount=args.min_amount,
+                max_amount=args.max_amount,
+            )
+            if args.with_count
+            else {}
+        )
         if args.sort == "total":
             summary = dict(sorted(summary.items(), key=lambda item: (-item[1], item[0])))
         if not summary:

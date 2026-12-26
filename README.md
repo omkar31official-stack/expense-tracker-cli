@@ -163,6 +163,9 @@ expense summary --sort total
 # Also show the number of expenses per month
 expense summary --with-count
 
+# Only include expenses in an amount range
+expense summary --min-amount 10 --max-amount 100
+
 # Monthly report for one category
 expense report --month 2026-01 --category food
 

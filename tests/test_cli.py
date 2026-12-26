@@ -1854,3 +1854,26 @@ def test_delete_rejects_index_with_filters(monkeypatch, tmp_path, capsys):
     assert [e.description for e in store.list()] == ["Coffee"]
     assert cli.main(["delete", "1"]) == 0
     assert store.list() == []
+
+
+def test_summary_amount_range(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "5", "A", "--date", "2026-01-05"])
+    cli.main(["add", "50", "B", "--date", "2026-01-10"])
+    cli.main(["add", "20", "C", "--date", "2026-02-01"])
+    cli.main(["add", "100", "D", "--date", "2026-02-10"])
+    capsys.readouterr()
+    assert cli.main(
+        ["summary", "--min-amount", "10", "--max-amount", "60", "--with-count", "--json"]
+    ) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "2026-01": {"total": 50.0, "count": 1},
+        "2026-02": {"total": 20.0, "count": 1},
+    }
+    assert cli.main(["summary", "--min-amount", "10", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "2026-01": 50.0,
+        "2026-02": 120.0,
+    }
