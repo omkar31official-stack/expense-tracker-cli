@@ -1816,4 +1816,29 @@ def test_categories_amount_range(monkeypatch, tmp_path, capsys):
         "travel": 50.0,
     }
     assert cli.main(["categories", "--min-amount", "100", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {}
+
+
+def test_empty_json_outputs(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    capsys.readouterr()
+    cases = [
+        (["list", "--json"], []),
+        (["find", "nothing", "--json"], []),
+        (["summary", "--month", "1999-01", "--json"], {}),
+        (["categories", "--month", "1999-01", "--json"], {}),
+        (["daily", "--month", "1999-01", "--json"], {}),
+        (["weekly", "--month", "1999-01", "--json"], {}),
+        (["duplicates", "--json"], []),
+        (["budget", "--list", "--json"], {}),
+    ]
+    for args, expected in cases:
+        assert cli.main(args) == 0, args
+        out = capsys.readouterr().out
+        assert json.loads(out) == expected, args
+    assert cli.main(["list"]) == 0
     assert "No expenses yet." in capsys.readouterr().out
+    assert cli.main(["budget", "--list"]) == 0
+    assert "No budgets set." in capsys.readouterr().out

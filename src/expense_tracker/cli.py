@@ -320,6 +320,11 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
             expenses = expenses[: args.limit]
         if not expenses:
+            if args.json:
+                import json
+
+                print(json.dumps([], indent=2))
+                return 0
             print("No expenses yet.")
             return 0
         if args.json:
@@ -634,6 +639,11 @@ def main(argv: list[str] | None = None) -> int:
         if args.sort == "total":
             summary = dict(sorted(summary.items(), key=lambda item: (-item[1], item[0])))
         if not summary:
+            if args.json:
+                import json
+
+                print(json.dumps({}, indent=2))
+                return 0
             print("No expenses yet.")
             return 0
         if args.json:
@@ -723,6 +733,11 @@ def main(argv: list[str] | None = None) -> int:
         elif args.sort == "count":
             totals = dict(sorted(totals.items(), key=lambda item: (-counts.get(item[0], 0), item[0])))
         if not totals:
+            if args.json:
+                import json
+
+                print(json.dumps({}, indent=2))
+                return 0
             print("No expenses yet.")
             return 0
         if args.json:
@@ -777,6 +792,11 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
             matches = matches[: args.limit]
         if not matches:
+            if args.json:
+                import json
+
+                print(json.dumps([], indent=2))
+                return 0
             print("No matching expenses.")
             return 0
         if args.json:
@@ -848,6 +868,11 @@ def main(argv: list[str] | None = None) -> int:
             month = args.month or datetime.now(timezone.utc).strftime("%Y-%m")
             totals = store.weekly_totals(month=month, category=args.category)
         if not totals:
+            if args.json:
+                import json
+
+                print(json.dumps({}, indent=2))
+                return 0
             print("No expenses yet.")
             return 0
         if args.json:
@@ -908,6 +933,11 @@ def main(argv: list[str] | None = None) -> int:
             month = args.month or datetime.now(timezone.utc).strftime("%Y-%m")
             totals = store.daily_totals(month, args.category)
         if not totals:
+            if args.json:
+                import json
+
+                print(json.dumps({}, indent=2))
+                return 0
             print("No expenses yet.")
             return 0
         if args.json:
@@ -935,6 +965,11 @@ def main(argv: list[str] | None = None) -> int:
         elif args.sort == "amount":
             groups = sorted(groups, key=lambda g: (-g[0].amount, -len(g)))
         if not groups:
+            if args.json:
+                import json
+
+                print(json.dumps([], indent=2))
+                return 0
             print("No duplicates found.")
             return 0
         if args.json:
@@ -981,6 +1016,11 @@ def main(argv: list[str] | None = None) -> int:
                 prefix = f"{args.year:04d}-"
                 budgets = {m: b for m, b in budgets.items() if m.startswith(prefix)}
             if not budgets:
+                if args.json:
+                    import json
+
+                    print(json.dumps({}, indent=2))
+                    return 0
                 print("No budgets set.")
                 return 0
             rows = {
