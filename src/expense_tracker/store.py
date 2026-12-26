@@ -492,10 +492,14 @@ class ExpenseStore:
                         category=row.get("category") or "uncategorized",
                         created_at=_normalize_created_at(row.get("created_at")),
                     )
+                    expense.description = expense.description.strip()
+                    expense.category = expense.category.strip()
                     if not math.isfinite(expense.amount) or expense.amount <= 0:
                         raise ValueError("amount must be positive and finite")
-                    if not expense.description.strip():
+                    if not expense.description:
                         raise ValueError("description must not be empty")
+                    if not expense.category:
+                        raise ValueError("category must not be empty")
                 except (AttributeError, KeyError, TypeError, ValueError):
                     if skip_invalid:
                         continue
@@ -532,10 +536,14 @@ class ExpenseStore:
             try:
                 expense = Expense.from_dict(item)
                 expense.created_at = _normalize_created_at(expense.created_at)
+                expense.description = expense.description.strip()
+                expense.category = expense.category.strip()
                 if not math.isfinite(expense.amount) or expense.amount <= 0:
                     raise ValueError("amount must be positive and finite")
-                if not expense.description.strip():
+                if not expense.description:
                     raise ValueError("description must not be empty")
+                if not expense.category:
+                    raise ValueError("category must not be empty")
             except (AttributeError, KeyError, TypeError, ValueError):
                 if skip_invalid:
                     continue

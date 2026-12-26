@@ -1742,3 +1742,36 @@ def test_import_requires_required_columns(monkeypatch, tmp_path, capsys):
     assert cli.main(["import", str(csv_path), "--skip-invalid", "--dry-run"]) == 1
     assert "amount and description" in capsys.readouterr().err
     assert store.list() == []
+
+
+def test_import_trims_and_validates_fields(monkeypatch, tmp_path, capsys):
+    import json
+
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    csv_path = tmp_path / "spaces.csv"
+    csv_path.write_text(
+        "created_at,amount,category,description\n"
+        "2026-01-01T00:00:00+00:00,10, food ,  Coffee  \n"
+        "2026-01-02T00:00:00+00:00,5,   ,  Blank category  \n",
+        encoding="utf-8",
+    )
+    capsys.readouterr()
+    assert cli.main(["import", str(csv_path), "--skip-invalid"]) == 0
+    assert "Imported 1 expense(s)" in capsys.readouterr().out
+    assert [(e.description, e.category) for e in store.list()] == [("Coffee", "food")]
+    store.clear()
+    json_path = tmp_path / "spaces.json"
+    json_path.write_text(
+        json.dumps(
+            [
+                {"amount": 10, "description": "  Tea  ", "category": " drinks ", "created_at": "2026-01-03"},
+                {"amount": 5, "description": " ", "category": "food", "created_at": "2026-01-04"},
+                {"amount": 7, "description": "Bus", "category": "  ", "created_at": "2026-01-04"},
+            ]
+        ),
+        encoding="utf-8",
+    )
+    capsys.readouterr()
+    assert cli.main(["import", str(json_path), "--format", "json", "--skip-invalid"]) == 0
+    assert "Imported 1 expense(s)" in capsys.readouterr().out
+    assert [(e.description, e.category) for e in store.list()] == [("Tea", "drinks")]
