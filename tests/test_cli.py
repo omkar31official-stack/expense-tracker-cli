@@ -1842,3 +1842,15 @@ def test_empty_json_outputs(monkeypatch, tmp_path, capsys):
     assert "No expenses yet." in capsys.readouterr().out
     assert cli.main(["budget", "--list"]) == 0
     assert "No budgets set." in capsys.readouterr().out
+
+
+def test_delete_rejects_index_with_filters(monkeypatch, tmp_path, capsys):
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee", "--category", "food", "--date", "2026-01-05"])
+    capsys.readouterr()
+    for extra in (["--category", "food"], ["--month", "2026-01"], ["--year", "2026"]):
+        assert cli.main(["delete", "1", *extra]) == 1
+        assert "use either an index or filters" in capsys.readouterr().err
+    assert [e.description for e in store.list()] == ["Coffee"]
+    assert cli.main(["delete", "1"]) == 0
+    assert store.list() == []

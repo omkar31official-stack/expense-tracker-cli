@@ -337,6 +337,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "delete":
+        if args.index is not None and (
+            args.category or args.month or args.year is not None
+        ):
+            print("error: use either an index or filters", file=sys.stderr)
+            return 1
         if args.year is not None and args.month:
             print("error: use --year alone or with --category", file=sys.stderr)
             return 1
