@@ -1960,3 +1960,24 @@ def test_duplicates_reverse(monkeypatch, tmp_path, capsys):
     assert cli.main(["duplicates", "--sort", "amount", "--reverse", "--json"]) == 0
     groups = json.loads(capsys.readouterr().out)
     assert [g[0]["amount"] for g in groups] == [10.0, 50.0]
+
+
+def test_export_sort_and_reverse(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "30", "C", "--date", "2026-01-03"])
+    cli.main(["add", "10", "A", "--date", "2026-01-01"])
+    cli.main(["add", "20", "B", "--date", "2026-01-02"])
+    capsys.readouterr()
+
+    def exported(*extra):
+        out = tmp_path / ("out_" + "_".join(extra or ["default"]) + ".json")
+        assert cli.main(["export", str(out), "--format", "json", *extra]) == 0
+        return [item["description"] for item in json.loads(out.read_text(encoding="utf-8"))]
+
+    assert exported() == ["C", "A", "B"]
+    assert exported("--sort", "date") == ["A", "B", "C"]
+    assert exported("--sort", "amount") == ["C", "B", "A"]
+    assert exported("--sort", "description") == ["A", "B", "C"]
+    assert exported("--sort", "date", "--reverse") == ["C", "B", "A"]

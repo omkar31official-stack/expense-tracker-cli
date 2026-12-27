@@ -208,6 +208,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_export.add_argument("--min-amount", type=float, help="Only include amounts >= this")
     p_export.add_argument("--max-amount", type=float, help="Only include amounts <= this")
     p_export.add_argument(
+        "--sort",
+        choices=["date", "amount", "category", "description"],
+        help="Sort rows before exporting (default: current order)",
+    )
+    p_export.add_argument("--reverse", action="store_true", help="Reverse the export order")
+    p_export.add_argument(
         "--format",
         choices=["csv", "json"],
         default="csv",
@@ -706,6 +712,16 @@ def main(argv: list[str] | None = None) -> int:
             expenses = [e for e in expenses if e.amount >= args.min_amount]
         if args.max_amount is not None:
             expenses = [e for e in expenses if e.amount <= args.max_amount]
+        if args.sort == "amount":
+            expenses = sorted(expenses, key=lambda e: e.amount, reverse=True)
+        elif args.sort == "description":
+            expenses = sorted(expenses, key=lambda e: e.description.lower())
+        elif args.sort == "category":
+            expenses = sorted(expenses, key=lambda e: (e.category.lower(), e.created_at))
+        elif args.sort == "date":
+            expenses = sorted(expenses, key=lambda e: e.created_at)
+        if args.reverse:
+            expenses = list(reversed(expenses))
         try:
             if args.format == "json":
                 count = store.export_json(args.path, expenses)
