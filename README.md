@@ -67,6 +67,9 @@ expense duplicates --category food
 # Only flag duplicates within the same category
 expense duplicates --by-category
 
+# Show the smallest duplicate groups first
+expense duplicates --sort amount --reverse
+
 # Show category totals for one year
 expense categories --year 2026
 

@@ -152,6 +152,7 @@ def build_parser() -> argparse.ArgumentParser:
         choices=["count", "amount"],
         help="Sort groups by number of copies or amount (descending)",
     )
+    p_dups.add_argument("--reverse", action="store_true", help="Reverse the order")
     p_dups.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_budget = sub.add_parser("budget", help="Set or show a monthly budget")
@@ -1012,6 +1013,8 @@ def main(argv: list[str] | None = None) -> int:
             groups = sorted(groups, key=lambda g: (-len(g), -g[0].amount))
         elif args.sort == "amount":
             groups = sorted(groups, key=lambda g: (-g[0].amount, -len(g)))
+        if args.reverse:
+            groups = list(reversed(groups))
         if not groups:
             if args.json:
                 import json

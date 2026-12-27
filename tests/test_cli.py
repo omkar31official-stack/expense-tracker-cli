@@ -1944,3 +1944,19 @@ def test_summary_sort_by_count(monkeypatch, tmp_path, capsys):
     assert list(data) == ["2026-01", "2026-02"]
     assert data["2026-01"] == {"total": 15.0, "count": 2}
     assert data["2026-02"] == {"total": 50.0, "count": 1}
+
+
+def test_duplicates_reverse(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    for _ in range(2):
+        cli.main(["add", "10", "Tea"])
+        cli.main(["add", "50", "Dinner"])
+    capsys.readouterr()
+    assert cli.main(["duplicates", "--sort", "amount", "--json"]) == 0
+    groups = json.loads(capsys.readouterr().out)
+    assert [g[0]["amount"] for g in groups] == [50.0, 10.0]
+    assert cli.main(["duplicates", "--sort", "amount", "--reverse", "--json"]) == 0
+    groups = json.loads(capsys.readouterr().out)
+    assert [g[0]["amount"] for g in groups] == [10.0, 50.0]
