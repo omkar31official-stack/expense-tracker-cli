@@ -161,6 +161,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_budget.add_argument("--list", action="store_true", help="Show every configured budget")
     p_budget.add_argument("--year", type=int, help="With --list, only this year (YYYY)")
     p_budget.add_argument("--copy-from", help="Copy the budget from this month (YYYY-MM)")
+    p_budget.add_argument("--dry-run", action="store_true", help="Show the copy without saving")
     p_budget.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_clear = sub.add_parser("clear", help="Delete all expenses")
@@ -1029,6 +1030,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.year is not None and not args.list:
             print("error: use --year with --list", file=sys.stderr)
             return 1
+        if args.dry_run and not args.copy_from:
+            print("error: use --dry-run with --copy-from", file=sys.stderr)
+            return 1
         if args.copy_from:
             if args.amount is not None or args.clear or args.list:
                 print("error: use --copy-from alone with --month", file=sys.stderr)
@@ -1037,6 +1041,24 @@ def main(argv: list[str] | None = None) -> int:
             if source is None:
                 print(f"No budget set for {args.copy_from}.", file=sys.stderr)
                 return 1
+            if args.dry_run:
+                if args.json:
+                    import json
+
+                    print(
+                        json.dumps(
+                            {
+                                "month": month,
+                                "budget": source,
+                                "copied_from": args.copy_from,
+                                "dry_run": True,
+                            },
+                            indent=2,
+                        )
+                    )
+                    return 0
+                print(f"Would copy budget {source:.2f} from {args.copy_from} to {month}")
+                return 0
             store.set_budget(month, source)
             if args.json:
                 import json

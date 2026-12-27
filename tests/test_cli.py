@@ -1903,3 +1903,25 @@ def test_daily_weekly_amount_range(monkeypatch, tmp_path, capsys):
         ["daily", "--year", "2026", "--min-amount", "100", "--json"]
     ) == 0
     assert json.loads(capsys.readouterr().out) == {"2026-01-12": 500.0}
+
+
+def test_budget_copy_from_dry_run(monkeypatch, tmp_path, capsys):
+    import json
+
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    store.set_budget("2026-01", 100.0)
+    capsys.readouterr()
+    assert cli.main(["budget", "--month", "2026-02", "--copy-from", "2026-01", "--dry-run"]) == 0
+    assert "Would copy budget 100.00 from 2026-01 to 2026-02" in capsys.readouterr().out
+    assert cli.main(["budget", "--month", "2026-02", "--copy-from", "2026-01", "--dry-run", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "month": "2026-02",
+        "budget": 100.0,
+        "copied_from": "2026-01",
+        "dry_run": True,
+    }
+    assert store.get_budget("2026-02") is None
+    assert cli.main(["budget", "50", "--dry-run"]) == 1
+    assert "use --dry-run with --copy-from" in capsys.readouterr().err
+    assert cli.main(["budget", "--month", "2026-02", "--copy-from", "2026-01"]) == 0
+    assert store.get_budget("2026-02") == 100.0

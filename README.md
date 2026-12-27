@@ -152,6 +152,9 @@ expense budget --list --year 2026
 # Copy last month's budget to this month
 expense budget --month 2026-02 --copy-from 2026-01
 
+# Preview copying a budget without saving
+expense budget --month 2026-02 --copy-from 2026-01 --dry-run
+
 # Preview clearing all expenses
 expense clear --dry-run
 
