@@ -84,9 +84,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_summary.add_argument("--max-amount", type=float, help="Only include amounts <= this")
     p_summary.add_argument(
         "--sort",
-        choices=["month", "total"],
+        choices=["month", "total", "count"],
         default="month",
-        help="Sort by month or total spent (default: month)",
+        help="Sort by month, total spent or expense count (default: month)",
     )
     p_summary.add_argument("--json", action="store_true", help="Print as JSON")
 
@@ -657,11 +657,15 @@ def main(argv: list[str] | None = None) -> int:
                 min_amount=args.min_amount,
                 max_amount=args.max_amount,
             )
-            if args.with_count
+            if args.sort == "count" or args.with_count
             else {}
         )
         if args.sort == "total":
             summary = dict(sorted(summary.items(), key=lambda item: (-item[1], item[0])))
+        elif args.sort == "count":
+            summary = dict(
+                sorted(summary.items(), key=lambda item: (-counts.get(item[0], 0), item[0]))
+            )
         if not summary:
             if args.json:
                 import json

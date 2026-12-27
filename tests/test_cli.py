@@ -1925,3 +1925,22 @@ def test_budget_copy_from_dry_run(monkeypatch, tmp_path, capsys):
     assert "use --dry-run with --copy-from" in capsys.readouterr().err
     assert cli.main(["budget", "--month", "2026-02", "--copy-from", "2026-01"]) == 0
     assert store.get_budget("2026-02") == 100.0
+
+
+def test_summary_sort_by_count(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "5", "A", "--date", "2026-01-05"])
+    cli.main(["add", "10", "B", "--date", "2026-01-06"])
+    cli.main(["add", "50", "C", "--date", "2026-02-01"])
+    capsys.readouterr()
+    assert cli.main(["summary", "--sort", "count", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert list(data) == ["2026-01", "2026-02"]
+    assert data == {"2026-01": 15.0, "2026-02": 50.0}
+    assert cli.main(["summary", "--sort", "count", "--with-count", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert list(data) == ["2026-01", "2026-02"]
+    assert data["2026-01"] == {"total": 15.0, "count": 2}
+    assert data["2026-02"] == {"total": 50.0, "count": 1}

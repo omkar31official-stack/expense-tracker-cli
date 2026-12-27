@@ -167,6 +167,9 @@ expense summary --category food
 # Sort monthly summary by total spent
 expense summary --sort total
 
+# Sort monthly summary by number of expenses
+expense summary --sort count
+
 # Also show the number of expenses per month
 expense summary --with-count
 
