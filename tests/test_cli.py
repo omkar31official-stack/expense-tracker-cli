@@ -1981,3 +1981,31 @@ def test_export_sort_and_reverse(monkeypatch, tmp_path, capsys):
     assert exported("--sort", "amount") == ["C", "B", "A"]
     assert exported("--sort", "description") == ["A", "B", "C"]
     assert exported("--sort", "date", "--reverse") == ["C", "B", "A"]
+
+
+def test_rename_category(monkeypatch, tmp_path, capsys):
+    import json
+
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee", "--category", "food"])
+    cli.main(["add", "5", "Bus", "--category", "travel"])
+    cli.main(["add", "7", "Tea", "--category", " food "])
+    capsys.readouterr()
+    assert cli.main(["rename-category", "food", "groceries", "--dry-run", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "would_rename": 2,
+        "from": "food",
+        "to": "groceries",
+    }
+    assert [e.category for e in store.list()] == ["food", "travel", "food"]
+    assert cli.main(["rename-category", " food ", " groceries "]) == 0
+    assert "Renamed 2 expense(s) from 'food' to 'groceries'" in capsys.readouterr().out
+    assert [(e.description, e.category) for e in store.list()] == [
+        ("Coffee", "groceries"),
+        ("Bus", "travel"),
+        ("Tea", "groceries"),
+    ]
+    assert cli.main(["rename-category", "travel", "travel"]) == 1
+    assert "old and new category are the same" in capsys.readouterr().err
+    assert cli.main(["rename-category", " ", "x"]) == 1
+    assert "category names must not be empty" in capsys.readouterr().err

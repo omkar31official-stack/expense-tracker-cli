@@ -104,6 +104,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_categories.add_argument("--json", action="store_true", help="Print as JSON")
 
+    p_rename = sub.add_parser("rename-category", help="Rename a category on all expenses")
+    p_rename.add_argument("old", help="Existing category name")
+    p_rename.add_argument("new", help="New category name")
+    p_rename.add_argument("--dry-run", action="store_true", help="Show what would change")
+    p_rename.add_argument("--json", action="store_true", help="Print as JSON")
+
     p_stats = sub.add_parser("stats", help="Show count, total, average and largest expense")
     p_stats.add_argument("--month", help="Only this month (YYYY-MM)")
     p_stats.add_argument("--year", type=int, help="Only this year (YYYY)")
@@ -802,6 +808,38 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{category:15} {total:8.2f}  ({counts.get(category, 0)})")
             else:
                 print(f"{category:15} {total:8.2f}")
+        return 0
+
+    if args.command == "rename-category":
+        old = args.old.strip()
+        new = args.new.strip()
+        if not old or not new:
+            print("error: category names must not be empty", file=sys.stderr)
+            return 1
+        if old == new:
+            print("error: old and new category are the same", file=sys.stderr)
+            return 1
+        if args.dry_run:
+            count = len(store.by_category(old))
+            if args.json:
+                import json
+
+                print(
+                    json.dumps(
+                        {"would_rename": count, "from": old, "to": new},
+                        indent=2,
+                    )
+                )
+                return 0
+            print(f"Would rename {count} expense(s) from '{old}' to '{new}'")
+            return 0
+        changed = store.rename_category(old, new)
+        if args.json:
+            import json
+
+            print(json.dumps({"renamed": changed, "from": old, "to": new}, indent=2))
+            return 0
+        print(f"Renamed {changed} expense(s) from '{old}' to '{new}'")
         return 0
 
     if args.command == "find":

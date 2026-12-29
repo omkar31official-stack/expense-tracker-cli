@@ -82,6 +82,10 @@ expense categories --with-count
 # Only count expenses in an amount range
 expense categories --min-amount 10 --max-amount 100
 
+# Rename a category on every expense (preview first)
+expense rename-category food groceries --dry-run
+expense rename-category food groceries
+
 # Show stats for one year
 expense stats --year 2026
 

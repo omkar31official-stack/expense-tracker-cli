@@ -217,6 +217,18 @@ class ExpenseStore:
         self._save([])
         return len(expenses)
 
+    def rename_category(self, old: str, new: str) -> int:
+        """Rename a category on all matching expenses. Returns the number changed."""
+        expenses = self._load()
+        changed = 0
+        for e in expenses:
+            if e.category == old:
+                e.category = new
+                changed += 1
+        if changed:
+            self._save(expenses)
+        return changed
+
     def delete_category(self, category: str) -> int:
         """Delete every expense in the given category. Returns the number removed."""
         expenses = self._load()
