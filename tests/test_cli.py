@@ -2041,3 +2041,16 @@ def test_summary_reverse(monkeypatch, tmp_path, capsys):
     assert list(json.loads(capsys.readouterr().out)) == ["2026-02", "2026-01"]
     assert cli.main(["summary", "--sort", "total", "--reverse", "--json"]) == 0
     assert list(json.loads(capsys.readouterr().out)) == ["2026-01", "2026-02"]
+
+
+def test_find_trims_and_rejects_blank_query(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Green tea"])
+    capsys.readouterr()
+    assert cli.main(["find", " tea ", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert [r["description"] for r in rows] == ["Green tea"]
+    assert cli.main(["find", "   "]) == 1
+    assert "query must not be empty" in capsys.readouterr().err

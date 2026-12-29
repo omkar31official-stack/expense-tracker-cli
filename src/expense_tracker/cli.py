@@ -849,7 +849,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "find":
-        matches = store.find(args.query, args.exact)
+        query = args.query.strip()
+        if not query:
+            print("error: query must not be empty", file=sys.stderr)
+            return 1
+        matches = store.find(query, args.exact)
         if args.category:
             matches = [e for e in matches if e.category == args.category]
         if args.month:
