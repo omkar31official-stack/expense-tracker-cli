@@ -183,6 +183,9 @@ expense summary --sort total
 # Sort monthly summary by number of expenses
 expense summary --sort count
 
+# Show the newest months first
+expense summary --sort month --reverse
+
 # Also show the number of expenses per month
 expense summary --with-count
 

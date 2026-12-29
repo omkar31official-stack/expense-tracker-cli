@@ -2025,3 +2025,19 @@ def test_categories_reverse(monkeypatch, tmp_path, capsys):
     assert list(json.loads(capsys.readouterr().out)) == ["drinks", "food", "travel"]
     assert cli.main(["categories", "--sort", "name", "--reverse", "--json"]) == 0
     assert list(json.loads(capsys.readouterr().out)) == ["travel", "food", "drinks"]
+
+
+def test_summary_reverse(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "A", "--date", "2026-01-05"])
+    cli.main(["add", "5", "B", "--date", "2026-01-06"])
+    cli.main(["add", "50", "C", "--date", "2026-02-01"])
+    capsys.readouterr()
+    assert cli.main(["summary", "--json"]) == 0
+    assert list(json.loads(capsys.readouterr().out)) == ["2026-01", "2026-02"]
+    assert cli.main(["summary", "--reverse", "--json"]) == 0
+    assert list(json.loads(capsys.readouterr().out)) == ["2026-02", "2026-01"]
+    assert cli.main(["summary", "--sort", "total", "--reverse", "--json"]) == 0
+    assert list(json.loads(capsys.readouterr().out)) == ["2026-01", "2026-02"]

@@ -88,6 +88,7 @@ def build_parser() -> argparse.ArgumentParser:
         default="month",
         help="Sort by month, total spent or expense count (default: month)",
     )
+    p_summary.add_argument("--reverse", action="store_true", help="Reverse the order")
     p_summary.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_categories = sub.add_parser("categories", help="Show total spent per category")
@@ -680,6 +681,8 @@ def main(argv: list[str] | None = None) -> int:
             summary = dict(
                 sorted(summary.items(), key=lambda item: (-counts.get(item[0], 0), item[0]))
             )
+        if args.reverse:
+            summary = dict(reversed(list(summary.items())))
         if not summary:
             if args.json:
                 import json
