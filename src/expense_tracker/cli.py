@@ -102,6 +102,7 @@ def build_parser() -> argparse.ArgumentParser:
         default="name",
         help="Sort by category name, total spent or expense count (default: name)",
     )
+    p_categories.add_argument("--reverse", action="store_true", help="Reverse the order")
     p_categories.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_rename = sub.add_parser("rename-category", help="Rename a category on all expenses")
@@ -783,6 +784,8 @@ def main(argv: list[str] | None = None) -> int:
             totals = dict(sorted(totals.items(), key=lambda item: (-item[1], item[0])))
         elif args.sort == "count":
             totals = dict(sorted(totals.items(), key=lambda item: (-counts.get(item[0], 0), item[0])))
+        if args.reverse:
+            totals = dict(reversed(list(totals.items())))
         if not totals:
             if args.json:
                 import json

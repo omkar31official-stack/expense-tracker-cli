@@ -2009,3 +2009,19 @@ def test_rename_category(monkeypatch, tmp_path, capsys):
     assert "old and new category are the same" in capsys.readouterr().err
     assert cli.main(["rename-category", " ", "x"]) == 1
     assert "category names must not be empty" in capsys.readouterr().err
+
+
+def test_categories_reverse(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "20", "A", "--category", "food"])
+    cli.main(["add", "50", "B", "--category", "travel"])
+    cli.main(["add", "5", "C", "--category", "drinks"])
+    capsys.readouterr()
+    assert cli.main(["categories", "--sort", "total", "--json"]) == 0
+    assert list(json.loads(capsys.readouterr().out)) == ["travel", "food", "drinks"]
+    assert cli.main(["categories", "--sort", "total", "--reverse", "--json"]) == 0
+    assert list(json.loads(capsys.readouterr().out)) == ["drinks", "food", "travel"]
+    assert cli.main(["categories", "--sort", "name", "--reverse", "--json"]) == 0
+    assert list(json.loads(capsys.readouterr().out)) == ["travel", "food", "drinks"]

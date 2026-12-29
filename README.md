@@ -76,6 +76,9 @@ expense categories --year 2026
 # Sort categories by number of expenses
 expense categories --sort count
 
+# Show the smallest category totals first
+expense categories --sort total --reverse
+
 # Also show the number of expenses per category
 expense categories --with-count
 
