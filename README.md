@@ -163,6 +163,10 @@ expense weekly --month 2026-01 --category food
 expense daily --month 2026-01 --min-amount 10 --max-amount 100
 expense weekly --month 2026-01 --min-amount 10 --max-amount 100
 
+# Show the newest days or weeks first
+expense daily --month 2026-01 --reverse
+expense weekly --month 2026-01 --reverse
+
 # Show every configured monthly budget
 expense budget --list
 

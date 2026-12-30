@@ -137,6 +137,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_daily.add_argument("--category", help="Only this category")
     p_daily.add_argument("--min-amount", type=float, help="Only include amounts >= this")
     p_daily.add_argument("--max-amount", type=float, help="Only include amounts <= this")
+    p_daily.add_argument("--reverse", action="store_true", help="Reverse the order")
     p_daily.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_weekly = sub.add_parser("weekly", help="Show total spent per ISO week")
@@ -145,6 +146,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_weekly.add_argument("--category", help="Only this category")
     p_weekly.add_argument("--min-amount", type=float, help="Only include amounts >= this")
     p_weekly.add_argument("--max-amount", type=float, help="Only include amounts <= this")
+    p_weekly.add_argument("--reverse", action="store_true", help="Reverse the order")
     p_weekly.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_dups = sub.add_parser("duplicates", help="List expenses that look duplicated")
@@ -989,6 +991,8 @@ def main(argv: list[str] | None = None) -> int:
                 min_amount=args.min_amount,
                 max_amount=args.max_amount,
             )
+        if args.reverse:
+            totals = dict(reversed(list(totals.items())))
         if not totals:
             if args.json:
                 import json
@@ -1064,6 +1068,8 @@ def main(argv: list[str] | None = None) -> int:
                 min_amount=args.min_amount,
                 max_amount=args.max_amount,
             )
+        if args.reverse:
+            totals = dict(reversed(list(totals.items())))
         if not totals:
             if args.json:
                 import json

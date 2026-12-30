@@ -2125,3 +2125,37 @@ def test_rename_category_scoped_to_month_and_year(monkeypatch, tmp_path, capsys)
         ["rename-category", "food", "meals", "--month", "2026-01", "--year", "2026"]
     ) == 1
     assert "use --month or --year, not both" in capsys.readouterr().err
+
+
+def test_daily_weekly_reverse(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "A", "--date", "2026-01-01"])
+    cli.main(["add", "20", "B", "--date", "2026-01-05"])
+    cli.main(["add", "30", "C", "--date", "2026-01-12"])
+    capsys.readouterr()
+    assert cli.main(["daily", "--month", "2026-01", "--json"]) == 0
+    assert list(json.loads(capsys.readouterr().out)) == [
+        "2026-01-01",
+        "2026-01-05",
+        "2026-01-12",
+    ]
+    assert cli.main(["daily", "--month", "2026-01", "--reverse", "--json"]) == 0
+    assert list(json.loads(capsys.readouterr().out)) == [
+        "2026-01-12",
+        "2026-01-05",
+        "2026-01-01",
+    ]
+    assert cli.main(["weekly", "--month", "2026-01", "--json"]) == 0
+    assert list(json.loads(capsys.readouterr().out)) == [
+        "2026-W01",
+        "2026-W02",
+        "2026-W03",
+    ]
+    assert cli.main(["weekly", "--month", "2026-01", "--reverse", "--json"]) == 0
+    assert list(json.loads(capsys.readouterr().out)) == [
+        "2026-W03",
+        "2026-W02",
+        "2026-W01",
+    ]
