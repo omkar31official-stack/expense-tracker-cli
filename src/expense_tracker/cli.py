@@ -323,7 +323,9 @@ def main(argv: list[str] | None = None) -> int:
             expenses = [e for e in expenses if e.amount >= args.min_amount]
         if args.max_amount is not None:
             expenses = [e for e in expenses if e.amount <= args.max_amount]
-        if args.sort == "amount":
+        if args.sort == "date":
+            expenses = sorted(expenses, key=lambda e: e.created_at)
+        elif args.sort == "amount":
             expenses = sorted(expenses, key=lambda e: e.amount, reverse=True)
         elif args.sort == "description":
             expenses = sorted(expenses, key=lambda e: e.description.lower())

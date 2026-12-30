@@ -2054,3 +2054,18 @@ def test_find_trims_and_rejects_blank_query(monkeypatch, tmp_path, capsys):
     assert [r["description"] for r in rows] == ["Green tea"]
     assert cli.main(["find", "   "]) == 1
     assert "query must not be empty" in capsys.readouterr().err
+
+
+def test_list_sort_date_orders_by_date(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Late", "--date", "2026-01-10"])
+    cli.main(["add", "20", "Early", "--date", "2026-01-01"])
+    capsys.readouterr()
+    assert cli.main(["list", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert [r["description"] for r in rows] == ["Early", "Late"]
+    assert cli.main(["list", "--sort", "date", "--reverse", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert [r["description"] for r in rows] == ["Late", "Early"]
