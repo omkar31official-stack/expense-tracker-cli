@@ -2069,3 +2069,21 @@ def test_list_sort_date_orders_by_date(monkeypatch, tmp_path, capsys):
     assert cli.main(["list", "--sort", "date", "--reverse", "--json"]) == 0
     rows = json.loads(capsys.readouterr().out)
     assert [r["description"] for r in rows] == ["Late", "Early"]
+
+
+def test_duplicates_amount_range(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    for description, amount in (("Tea", "5"), ("Coffee", "50"), ("Dinner", "500")):
+        cli.main(["add", amount, description])
+        cli.main(["add", amount, description])
+    capsys.readouterr()
+    assert cli.main(
+        ["duplicates", "--min-amount", "10", "--max-amount", "100", "--json"]
+    ) == 0
+    groups = json.loads(capsys.readouterr().out)
+    assert len(groups) == 1 and groups[0][0]["description"] == "Coffee"
+    assert cli.main(["duplicates", "--max-amount", "10", "--json"]) == 0
+    groups = json.loads(capsys.readouterr().out)
+    assert len(groups) == 1 and groups[0][0]["description"] == "Tea"

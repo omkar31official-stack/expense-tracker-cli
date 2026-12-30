@@ -150,6 +150,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_dups.add_argument("--year", type=int, help="Only this year (YYYY)")
     p_dups.add_argument("--category", help="Only this category")
     p_dups.add_argument("--min-count", type=int, default=2, help="Minimum copies to report (default 2)")
+    p_dups.add_argument("--min-amount", type=float, help="Only include amounts >= this")
+    p_dups.add_argument("--max-amount", type=float, help="Only include amounts <= this")
     p_dups.add_argument(
         "--by-category",
         action="store_true",
@@ -1074,6 +1076,8 @@ def main(argv: list[str] | None = None) -> int:
             args.min_count,
             args.year,
             by_category=args.by_category,
+            min_amount=args.min_amount,
+            max_amount=args.max_amount,
         )
         if args.sort == "count":
             groups = sorted(groups, key=lambda g: (-len(g), -g[0].amount))
