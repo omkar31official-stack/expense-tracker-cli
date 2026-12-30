@@ -109,6 +109,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_rename = sub.add_parser("rename-category", help="Rename a category on all expenses")
     p_rename.add_argument("old", help="Existing category name")
     p_rename.add_argument("new", help="New category name")
+    p_rename.add_argument("--month", help="Only rename expenses in this month (YYYY-MM)")
+    p_rename.add_argument("--year", type=int, help="Only rename expenses in this year (YYYY)")
     p_rename.add_argument("--dry-run", action="store_true", help="Show what would change")
     p_rename.add_argument("--json", action="store_true", help="Print as JSON")
 
@@ -821,6 +823,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "rename-category":
+        if args.year is not None and args.month:
+            print("error: use --month or --year, not both", file=sys.stderr)
+            return 1
         old = args.old.strip()
         new = args.new.strip()
         if not old or not new:
@@ -829,27 +834,37 @@ def main(argv: list[str] | None = None) -> int:
         if old == new:
             print("error: old and new category are the same", file=sys.stderr)
             return 1
+        scope = f" in {args.month}" if args.month else (
+            f" in {args.year}" if args.year is not None else ""
+        )
         if args.dry_run:
-            count = len(store.by_category(old))
+            count = len(store.by_category(old, month=args.month, year=args.year))
             if args.json:
                 import json
 
-                print(
-                    json.dumps(
-                        {"would_rename": count, "from": old, "to": new},
-                        indent=2,
-                    )
-                )
+                payload = {"would_rename": count, "from": old, "to": new}
+                if args.month:
+                    payload["month"] = args.month
+                if args.year is not None:
+                    payload["year"] = args.year
+                print(json.dumps(payload, indent=2))
                 return 0
-            print(f"Would rename {count} expense(s) from '{old}' to '{new}'")
+            print(f"Would rename {count} expense(s) from '{old}' to '{new}'{scope}")
             return 0
-        changed = store.rename_category(old, new)
+        changed = store.rename_category(
+            old, new, month=args.month, year=args.year
+        )
         if args.json:
             import json
 
-            print(json.dumps({"renamed": changed, "from": old, "to": new}, indent=2))
+            payload = {"renamed": changed, "from": old, "to": new}
+            if args.month:
+                payload["month"] = args.month
+            if args.year is not None:
+                payload["year"] = args.year
+            print(json.dumps(payload, indent=2))
             return 0
-        print(f"Renamed {changed} expense(s) from '{old}' to '{new}'")
+        print(f"Renamed {changed} expense(s) from '{old}' to '{new}'{scope}")
         return 0
 
     if args.command == "find":

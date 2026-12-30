@@ -217,12 +217,23 @@ class ExpenseStore:
         self._save([])
         return len(expenses)
 
-    def rename_category(self, old: str, new: str) -> int:
-        """Rename a category on all matching expenses. Returns the number changed."""
+    def rename_category(
+        self,
+        old: str,
+        new: str,
+        month: str | None = None,
+        year: int | None = None,
+    ) -> int:
+        """Rename a category on matching expenses. Returns the number changed."""
         expenses = self._load()
+        prefix = f"{year:04d}-" if year is not None else None
         changed = 0
         for e in expenses:
-            if e.category == old:
+            if (
+                e.category == old
+                and (month is None or e.created_at[:7] == month)
+                and (prefix is None or e.created_at.startswith(prefix))
+            ):
                 e.category = new
                 changed += 1
         if changed:
@@ -434,8 +445,19 @@ class ExpenseStore:
             groups.setdefault(key, []).append(e)
         return [g for g in groups.values() if len(g) >= min_count]
 
-    def by_category(self, category: str) -> list[Expense]:
-        return [e for e in self._load() if e.category == category]
+    def by_category(
+        self,
+        category: str,
+        month: str | None = None,
+        year: int | None = None,
+    ) -> list[Expense]:
+        expenses = self._load()
+        if month is not None:
+            expenses = [e for e in expenses if e.created_at[:7] == month]
+        if year is not None:
+            prefix = f"{year:04d}-"
+            expenses = [e for e in expenses if e.created_at.startswith(prefix)]
+        return [e for e in expenses if e.category == category]
 
     def category_totals(
         self,

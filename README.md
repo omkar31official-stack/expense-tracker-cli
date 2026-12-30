@@ -92,6 +92,10 @@ expense categories --min-amount 10 --max-amount 100
 expense rename-category food groceries --dry-run
 expense rename-category food groceries
 
+# Rename a category only within one month or year
+expense rename-category food groceries --month 2026-01
+expense rename-category food groceries --year 2026
+
 # Show stats for one year
 expense stats --year 2026
 

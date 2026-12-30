@@ -2087,3 +2087,41 @@ def test_duplicates_amount_range(monkeypatch, tmp_path, capsys):
     assert cli.main(["duplicates", "--max-amount", "10", "--json"]) == 0
     groups = json.loads(capsys.readouterr().out)
     assert len(groups) == 1 and groups[0][0]["description"] == "Tea"
+
+
+def test_rename_category_scoped_to_month_and_year(monkeypatch, tmp_path, capsys):
+    import json
+
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Jan food", "--category", "food", "--date", "2026-01-05"])
+    cli.main(["add", "20", "Feb food", "--category", "food", "--date", "2026-02-05"])
+    cli.main(["add", "30", "Old food", "--category", "food", "--date", "2025-12-05"])
+    cli.main(["add", "5", "Jan bus", "--category", "travel", "--date", "2026-01-06"])
+    capsys.readouterr()
+    assert cli.main(
+        ["rename-category", "food", "groceries", "--month", "2026-01", "--dry-run", "--json"]
+    ) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "would_rename": 1,
+        "from": "food",
+        "to": "groceries",
+        "month": "2026-01",
+    }
+    assert [e.category for e in store.list()] == ["food", "food", "food", "travel"]
+    assert cli.main(["rename-category", "food", "groceries", "--month", "2026-01"]) == 0
+    assert "Renamed 1 expense(s) from 'food' to 'groceries' in 2026-01" in capsys.readouterr().out
+    assert [e.category for e in store.list()] == ["groceries", "food", "food", "travel"]
+    assert cli.main(
+        ["rename-category", "food", "meals", "--year", "2025", "--json"]
+    ) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "renamed": 1,
+        "from": "food",
+        "to": "meals",
+        "year": 2025,
+    }
+    assert [e.category for e in store.list()] == ["groceries", "food", "meals", "travel"]
+    assert cli.main(
+        ["rename-category", "food", "meals", "--month", "2026-01", "--year", "2026"]
+    ) == 1
+    assert "use --month or --year, not both" in capsys.readouterr().err
