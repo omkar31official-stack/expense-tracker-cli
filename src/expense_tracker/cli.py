@@ -21,6 +21,16 @@ def _is_month(value: str) -> bool:
     return True
 
 
+def _sort_totals(
+    totals: dict[str, float], sort: str, reverse: bool
+) -> dict[str, float]:
+    if sort == "total":
+        totals = dict(sorted(totals.items(), key=lambda item: (-item[1], item[0])))
+    if reverse:
+        totals = dict(reversed(list(totals.items())))
+    return totals
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="expense", description="Track personal expenses.")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -129,6 +139,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_report.add_argument("--category", help="Only this category")
     p_report.add_argument("--min-amount", type=float, help="Only include amounts >= this")
     p_report.add_argument("--max-amount", type=float, help="Only include amounts <= this")
+    p_report.add_argument(
+        "--sort",
+        choices=["name", "total"],
+        default="name",
+        help="Sort breakdowns by name or total spent (default: name)",
+    )
+    p_report.add_argument("--reverse", action="store_true", help="Reverse the breakdown order")
     p_report.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_daily = sub.add_parser("daily", help="Show total spent per day for a month")
@@ -1028,6 +1045,8 @@ def main(argv: list[str] | None = None) -> int:
                 min_amount=args.min_amount,
                 max_amount=args.max_amount,
             )
+            r["months"] = _sort_totals(r["months"], args.sort, args.reverse)
+            r["categories"] = _sort_totals(r["categories"], args.sort, args.reverse)
             if args.json:
                 import json
 
@@ -1046,6 +1065,7 @@ def main(argv: list[str] | None = None) -> int:
             min_amount=args.min_amount,
             max_amount=args.max_amount,
         )
+        r["categories"] = _sort_totals(r["categories"], args.sort, args.reverse)
         if args.json:
             import json
 

@@ -215,6 +215,12 @@ expense report --month 2026-01 --category food
 # Report only expenses in an amount range
 expense report --month 2026-01 --min-amount 10 --max-amount 100
 
+# Sort report breakdowns by total spent
+expense report --month 2026-01 --sort total
+
+# Show the smallest totals first
+expense report --month 2026-01 --sort total --reverse
+
 # Yearly report with monthly and category totals
 expense report --year 2026
 

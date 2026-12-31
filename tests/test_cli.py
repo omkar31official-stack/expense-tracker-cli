@@ -2200,3 +2200,32 @@ def test_budget_list_sort_and_reverse(monkeypatch, tmp_path, capsys):
     ]
     assert cli.main(["budget", "50", "--sort", "budget"]) == 1
     assert "use --sort and --reverse with --list" in capsys.readouterr().err
+
+
+def test_report_sort_and_reverse(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Jan food", "--category", "food", "--date", "2026-01-05"])
+    cli.main(["add", "50", "Jan travel", "--category", "travel", "--date", "2026-01-06"])
+    cli.main(["add", "100", "Feb food", "--category", "food", "--date", "2026-02-05"])
+    cli.main(["add", "30", "Feb travel", "--category", "travel", "--date", "2026-02-06"])
+    capsys.readouterr()
+    assert cli.main(["report", "--month", "2026-01", "--sort", "total", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert list(data["categories"]) == ["travel", "food"]
+    assert cli.main(
+        ["report", "--month", "2026-01", "--sort", "total", "--reverse", "--json"]
+    ) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert list(data["categories"]) == ["food", "travel"]
+    assert cli.main(["report", "--year", "2026", "--sort", "total", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert list(data["months"]) == ["2026-02", "2026-01"]
+    assert list(data["categories"]) == ["food", "travel"]
+    assert cli.main(
+        ["report", "--year", "2026", "--sort", "total", "--reverse", "--json"]
+    ) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert list(data["months"]) == ["2026-01", "2026-02"]
+    assert list(data["categories"]) == ["travel", "food"]
