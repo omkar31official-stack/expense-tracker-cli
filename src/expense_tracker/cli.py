@@ -181,8 +181,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_dups.add_argument(
         "--sort",
-        choices=["count", "amount"],
-        help="Sort groups by number of copies or amount (descending)",
+        choices=["count", "amount", "description"],
+        help="Sort groups by copies, amount (descending) or description",
     )
     p_dups.add_argument("--reverse", action="store_true", help="Reverse the order")
     p_dups.add_argument("--json", action="store_true", help="Print as JSON")
@@ -1138,6 +1138,8 @@ def main(argv: list[str] | None = None) -> int:
             groups = sorted(groups, key=lambda g: (-len(g), -g[0].amount))
         elif args.sort == "amount":
             groups = sorted(groups, key=lambda g: (-g[0].amount, -len(g)))
+        elif args.sort == "description":
+            groups = sorted(groups, key=lambda g: g[0].description.lower())
         if args.reverse:
             groups = list(reversed(groups))
         if not groups:

@@ -73,6 +73,9 @@ expense duplicates --by-category
 # Show the smallest duplicate groups first
 expense duplicates --sort amount --reverse
 
+# Sort duplicate groups by description
+expense duplicates --sort description
+
 # Show category totals for one year
 expense categories --year 2026
 

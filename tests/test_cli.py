@@ -2245,3 +2245,21 @@ def test_total_with_count(monkeypatch, tmp_path, capsys):
     assert "Total: 15.00 (2 expense(s))" in capsys.readouterr().out
     assert cli.main(["total", "--category", "food", "--json"]) == 0
     assert json.loads(capsys.readouterr().out) == {"total": 15.0}
+
+
+def test_duplicates_sort_description(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    for description in ("tea", "Coffee", "Apple"):
+        cli.main(["add", "10", description])
+        cli.main(["add", "10", description])
+    capsys.readouterr()
+    assert cli.main(["duplicates", "--sort", "description", "--json"]) == 0
+    groups = json.loads(capsys.readouterr().out)
+    assert [g[0]["description"] for g in groups] == ["Apple", "Coffee", "tea"]
+    assert cli.main(
+        ["duplicates", "--sort", "description", "--reverse", "--json"]
+    ) == 0
+    groups = json.loads(capsys.readouterr().out)
+    assert [g[0]["description"] for g in groups] == ["tea", "Coffee", "Apple"]
