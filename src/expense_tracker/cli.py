@@ -175,6 +175,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_budget.add_argument("--clear", action="store_true", help="Remove the budget for the month")
     p_budget.add_argument("--list", action="store_true", help="Show every configured budget")
     p_budget.add_argument("--year", type=int, help="With --list, only this year (YYYY)")
+    p_budget.add_argument(
+        "--sort",
+        choices=["month", "budget", "spent", "remaining"],
+        default="month",
+        help="With --list, sort rows by month, budget, spent or remaining (default: month)",
+    )
+    p_budget.add_argument("--reverse", action="store_true", help="With --list, reverse the order")
     p_budget.add_argument("--copy-from", help="Copy the budget from this month (YYYY-MM)")
     p_budget.add_argument("--dry-run", action="store_true", help="Show the copy without saving")
     p_budget.add_argument("--json", action="store_true", help="Print as JSON")
@@ -1128,6 +1135,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.year is not None and not args.list:
             print("error: use --year with --list", file=sys.stderr)
             return 1
+        if not args.list and (args.sort != "month" or args.reverse):
+            print("error: use --sort and --reverse with --list", file=sys.stderr)
+            return 1
         if args.dry_run and not args.copy_from:
             print("error: use --dry-run with --copy-from", file=sys.stderr)
             return 1
@@ -1186,14 +1196,28 @@ def main(argv: list[str] | None = None) -> int:
                     return 0
                 print("No budgets set.")
                 return 0
-            rows = {
-                m: {
+            rows = {}
+            for m, b in budgets.items():
+                spent = store.month_total(m)
+                rows[m] = {
                     "budget": b,
-                    "spent": store.month_total(m),
-                    "remaining": round(b - store.month_total(m), 2),
+                    "spent": spent,
+                    "remaining": round(b - spent, 2),
                 }
-                for m, b in budgets.items()
-            }
+            if args.sort == "budget":
+                rows = dict(
+                    sorted(rows.items(), key=lambda item: (-item[1]["budget"], item[0]))
+                )
+            elif args.sort == "spent":
+                rows = dict(
+                    sorted(rows.items(), key=lambda item: (-item[1]["spent"], item[0]))
+                )
+            elif args.sort == "remaining":
+                rows = dict(
+                    sorted(rows.items(), key=lambda item: (-item[1]["remaining"], item[0]))
+                )
+            if args.reverse:
+                rows = dict(reversed(list(rows.items())))
             if args.json:
                 import json
 

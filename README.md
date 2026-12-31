@@ -173,6 +173,12 @@ expense budget --list
 # Show only 2026 budgets
 expense budget --list --year 2026
 
+# Sort budgets by remaining amount
+expense budget --list --sort remaining
+
+# Show the smallest remaining balances first
+expense budget --list --sort remaining --reverse
+
 # Copy last month's budget to this month
 expense budget --month 2026-02 --copy-from 2026-01
 

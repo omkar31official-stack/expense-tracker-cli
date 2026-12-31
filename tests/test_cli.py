@@ -2159,3 +2159,44 @@ def test_daily_weekly_reverse(monkeypatch, tmp_path, capsys):
         "2026-W02",
         "2026-W01",
     ]
+
+
+def test_budget_list_sort_and_reverse(monkeypatch, tmp_path, capsys):
+    import json
+
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    store.set_budget("2026-01", 100.0)
+    store.set_budget("2026-02", 300.0)
+    store.set_budget("2026-03", 200.0)
+    cli.main(["add", "80", "Jan", "--date", "2026-01-05"])
+    cli.main(["add", "50", "Feb", "--date", "2026-02-05"])
+    cli.main(["add", "150", "Mar", "--date", "2026-03-05"])
+    capsys.readouterr()
+    assert cli.main(["budget", "--list", "--sort", "budget", "--json"]) == 0
+    assert list(json.loads(capsys.readouterr().out)) == [
+        "2026-02",
+        "2026-03",
+        "2026-01",
+    ]
+    assert cli.main(["budget", "--list", "--sort", "spent", "--json"]) == 0
+    assert list(json.loads(capsys.readouterr().out)) == [
+        "2026-03",
+        "2026-01",
+        "2026-02",
+    ]
+    assert cli.main(["budget", "--list", "--sort", "remaining", "--json"]) == 0
+    assert list(json.loads(capsys.readouterr().out)) == [
+        "2026-02",
+        "2026-03",
+        "2026-01",
+    ]
+    assert cli.main(
+        ["budget", "--list", "--sort", "remaining", "--reverse", "--json"]
+    ) == 0
+    assert list(json.loads(capsys.readouterr().out)) == [
+        "2026-01",
+        "2026-03",
+        "2026-02",
+    ]
+    assert cli.main(["budget", "50", "--sort", "budget"]) == 1
+    assert "use --sort and --reverse with --list" in capsys.readouterr().err
