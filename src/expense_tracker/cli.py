@@ -213,6 +213,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="With --list, sort rows by month, budget, spent or remaining (default: month)",
     )
     p_budget.add_argument("--reverse", action="store_true", help="With --list, reverse the order")
+    p_budget.add_argument(
+        "--over-budget",
+        action="store_true",
+        help="With --list, only show months where spending exceeds the budget",
+    )
     p_budget.add_argument("--copy-from", help="Copy the budget from this month (YYYY-MM)")
     p_budget.add_argument("--dry-run", action="store_true", help="Show the copy without saving")
     p_budget.add_argument("--json", action="store_true", help="Print as JSON")
@@ -1230,6 +1235,9 @@ def main(argv: list[str] | None = None) -> int:
         if not args.list and (args.sort != "month" or args.reverse):
             print("error: use --sort and --reverse with --list", file=sys.stderr)
             return 1
+        if args.over_budget and not args.list:
+            print("error: use --over-budget with --list", file=sys.stderr)
+            return 1
         if args.dry_run and not args.copy_from:
             print("error: use --dry-run with --copy-from", file=sys.stderr)
             return 1
@@ -1296,6 +1304,18 @@ def main(argv: list[str] | None = None) -> int:
                     "spent": spent,
                     "remaining": round(b - spent, 2),
                 }
+            if args.over_budget:
+                rows = {
+                    m: row for m, row in rows.items() if row["remaining"] < 0
+                }
+            if not rows:
+                if args.json:
+                    import json
+
+                    print(json.dumps({}, indent=2))
+                    return 0
+                print("No matching budgets.")
+                return 0
             if args.sort == "budget":
                 rows = dict(
                     sorted(rows.items(), key=lambda item: (-item[1]["budget"], item[0]))

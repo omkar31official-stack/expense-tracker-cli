@@ -2361,3 +2361,30 @@ def test_report_with_count(monkeypatch, tmp_path, capsys):
     assert cli.main(["report", "--month", "2026-01", "--with-count"]) == 0
     out = capsys.readouterr().out
     assert "food" in out and "(2)" in out
+
+
+def test_budget_list_over_budget(monkeypatch, tmp_path, capsys):
+    import json
+
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    for month in ("2026-01", "2026-02", "2026-03"):
+        store.set_budget(month, 100.0)
+    cli.main(["add", "80", "Jan", "--date", "2026-01-05"])
+    cli.main(["add", "120", "Feb", "--date", "2026-02-05"])
+    cli.main(["add", "100", "Mar", "--date", "2026-03-05"])
+    capsys.readouterr()
+    assert cli.main(["budget", "--list", "--over-budget", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert list(data) == ["2026-02"]
+    assert data["2026-02"]["remaining"] == -20.0
+    assert cli.main(["budget", "--list", "--over-budget"]) == 0
+    out = capsys.readouterr().out
+    assert "2026-02" in out and "2026-01" not in out
+    assert cli.main(["budget", "--over-budget"]) == 1
+    assert "use --over-budget with --list" in capsys.readouterr().err
+    assert cli.main(["clear", "--yes"]) == 0
+    capsys.readouterr()
+    assert cli.main(["budget", "--list", "--over-budget", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {}
+    assert cli.main(["budget", "--list", "--over-budget"]) == 0
+    assert "No matching budgets." in capsys.readouterr().out

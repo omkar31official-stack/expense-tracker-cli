@@ -189,6 +189,9 @@ expense budget --list --sort remaining
 # Show the smallest remaining balances first
 expense budget --list --sort remaining --reverse
 
+# Only show months where spending exceeded the budget
+expense budget --list --over-budget
+
 # Copy last month's budget to this month
 expense budget --month 2026-02 --copy-from 2026-01
 
