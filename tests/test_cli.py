@@ -2287,3 +2287,41 @@ def test_export_json_output(monkeypatch, tmp_path, capsys):
         "count": 2,
         "format": "json",
     }
+
+
+def test_daily_weekly_sort_total(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "A", "--date", "2026-01-01"])
+    cli.main(["add", "30", "B", "--date", "2026-01-05"])
+    cli.main(["add", "20", "C", "--date", "2026-01-12"])
+    capsys.readouterr()
+    assert cli.main(["daily", "--month", "2026-01", "--sort", "total", "--json"]) == 0
+    assert list(json.loads(capsys.readouterr().out)) == [
+        "2026-01-05",
+        "2026-01-12",
+        "2026-01-01",
+    ]
+    assert cli.main(
+        ["daily", "--month", "2026-01", "--sort", "total", "--reverse", "--json"]
+    ) == 0
+    assert list(json.loads(capsys.readouterr().out)) == [
+        "2026-01-01",
+        "2026-01-12",
+        "2026-01-05",
+    ]
+    assert cli.main(["weekly", "--month", "2026-01", "--sort", "total", "--json"]) == 0
+    assert list(json.loads(capsys.readouterr().out)) == [
+        "2026-W02",
+        "2026-W03",
+        "2026-W01",
+    ]
+    assert cli.main(
+        ["weekly", "--month", "2026-01", "--sort", "total", "--reverse", "--json"]
+    ) == 0
+    assert list(json.loads(capsys.readouterr().out)) == [
+        "2026-W01",
+        "2026-W03",
+        "2026-W02",
+    ]

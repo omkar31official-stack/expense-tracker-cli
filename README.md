@@ -173,6 +173,10 @@ expense weekly --month 2026-01 --min-amount 10 --max-amount 100
 expense daily --month 2026-01 --reverse
 expense weekly --month 2026-01 --reverse
 
+# Sort days or weeks by total spent
+expense daily --month 2026-01 --sort total
+expense weekly --month 2026-01 --sort total
+
 # Show every configured monthly budget
 expense budget --list
 
