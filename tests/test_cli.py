@@ -2229,3 +2229,19 @@ def test_report_sort_and_reverse(monkeypatch, tmp_path, capsys):
     data = json.loads(capsys.readouterr().out)
     assert list(data["months"]) == ["2026-01", "2026-02"]
     assert list(data["categories"]) == ["travel", "food"]
+
+
+def test_total_with_count(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "A", "--category", "food"])
+    cli.main(["add", "20", "B", "--category", "travel"])
+    cli.main(["add", "5", "C", "--category", "food"])
+    capsys.readouterr()
+    assert cli.main(["total", "--category", "food", "--with-count", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"total": 15.0, "count": 2}
+    assert cli.main(["total", "--category", "food", "--with-count"]) == 0
+    assert "Total: 15.00 (2 expense(s))" in capsys.readouterr().out
+    assert cli.main(["total", "--category", "food", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"total": 15.0}

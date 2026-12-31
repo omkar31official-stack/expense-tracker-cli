@@ -66,6 +66,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_total.add_argument("--category", help="Only this category")
     p_total.add_argument("--min-amount", type=float, help="Only include amounts >= this")
     p_total.add_argument("--max-amount", type=float, help="Only include amounts <= this")
+    p_total.add_argument("--with-count", action="store_true", help="Also show the number of expenses")
     p_total.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_del = sub.add_parser("delete", help="Delete an expense by its position")
@@ -682,9 +683,15 @@ def main(argv: list[str] | None = None) -> int:
         if args.json:
             import json
 
-            print(json.dumps({"total": total}, indent=2))
+            payload = {"total": total}
+            if args.with_count:
+                payload["count"] = len(expenses)
+            print(json.dumps(payload, indent=2))
             return 0
-        print(f"Total: {total:.2f}")
+        if args.with_count:
+            print(f"Total: {total:.2f} ({len(expenses)} expense(s))")
+        else:
+            print(f"Total: {total:.2f}")
         return 0
 
     if args.command == "summary":
