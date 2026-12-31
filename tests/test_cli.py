@@ -2263,3 +2263,27 @@ def test_duplicates_sort_description(monkeypatch, tmp_path, capsys):
     ) == 0
     groups = json.loads(capsys.readouterr().out)
     assert [g[0]["description"] for g in groups] == ["tea", "Coffee", "Apple"]
+
+
+def test_export_json_output(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee", "--category", "food", "--date", "2026-01-05"])
+    cli.main(["add", "20", "Bus", "--category", "travel", "--date", "2026-02-05"])
+    capsys.readouterr()
+    out_csv = tmp_path / "food.csv"
+    assert cli.main(["export", str(out_csv), "--category", "food", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "path": str(out_csv),
+        "count": 1,
+        "format": "csv",
+    }
+    assert "Coffee" in out_csv.read_text(encoding="utf-8")
+    out_json = tmp_path / "all.json"
+    assert cli.main(["export", str(out_json), "--format", "json", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "path": str(out_json),
+        "count": 2,
+        "format": "json",
+    }

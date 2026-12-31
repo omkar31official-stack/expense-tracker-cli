@@ -132,6 +132,9 @@ expense export out.csv --min-amount 10 --max-amount 100
 # Export rows sorted by date, newest first
 expense export out.csv --sort date --reverse
 
+# Print an export summary as JSON
+expense export out.csv --json
+
 # Delete an expense by its position from 'list'
 expense delete 2
 

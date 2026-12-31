@@ -258,6 +258,7 @@ def build_parser() -> argparse.ArgumentParser:
         default="csv",
         help="Output format (default: csv)",
     )
+    p_export.add_argument("--json", action="store_true", help="Print export summary as JSON")
 
     p_import = sub.add_parser("import", help="Import expenses from a CSV file")
     p_import.add_argument("path", help="Source CSV or JSON path")
@@ -779,6 +780,16 @@ def main(argv: list[str] | None = None) -> int:
         except OSError as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 1
+        if args.json:
+            import json
+
+            print(
+                json.dumps(
+                    {"path": args.path, "count": count, "format": args.format},
+                    indent=2,
+                )
+            )
+            return 0
         print(f"Exported {count} expense(s) to {args.path}")
         return 0
 
