@@ -294,6 +294,7 @@ class ExpenseStore:
         category: str | None = None,
         min_amount: float | None = None,
         max_amount: float | None = None,
+        with_count: bool = False,
     ) -> dict:
         """Return a summary for a month: count, total and per-category totals."""
         expenses = self.in_month(month)
@@ -304,14 +305,19 @@ class ExpenseStore:
         if max_amount is not None:
             expenses = [e for e in expenses if e.amount <= max_amount]
         totals: dict[str, float] = {}
+        counts: dict[str, int] = {}
         for e in expenses:
             totals[e.category] = round(totals.get(e.category, 0.0) + e.amount, 2)
-        return {
+            counts[e.category] = counts.get(e.category, 0) + 1
+        result = {
             "month": month,
             "count": len(expenses),
             "total": round(sum(e.amount for e in expenses), 2),
             "categories": dict(sorted(totals.items())),
         }
+        if with_count:
+            result["category_counts"] = dict(sorted(counts.items()))
+        return result
 
     def yearly_report(
         self,
@@ -319,6 +325,7 @@ class ExpenseStore:
         category: str | None = None,
         min_amount: float | None = None,
         max_amount: float | None = None,
+        with_count: bool = False,
     ) -> dict:
         """Return a summary for a year: count, total, monthly and category totals."""
         prefix = f"{year:04d}-"
@@ -331,16 +338,25 @@ class ExpenseStore:
             expenses = [e for e in expenses if e.amount <= max_amount]
         months: dict[str, float] = {}
         categories: dict[str, float] = {}
+        month_counts: dict[str, int] = {}
+        category_counts: dict[str, int] = {}
         for e in expenses:
-            months[e.created_at[:7]] = round(months.get(e.created_at[:7], 0.0) + e.amount, 2)
+            month = e.created_at[:7]
+            months[month] = round(months.get(month, 0.0) + e.amount, 2)
             categories[e.category] = round(categories.get(e.category, 0.0) + e.amount, 2)
-        return {
+            month_counts[month] = month_counts.get(month, 0) + 1
+            category_counts[e.category] = category_counts.get(e.category, 0) + 1
+        result = {
             "year": year,
             "count": len(expenses),
             "total": round(sum(e.amount for e in expenses), 2),
             "months": dict(sorted(months.items())),
             "categories": dict(sorted(categories.items())),
         }
+        if with_count:
+            result["month_counts"] = dict(sorted(month_counts.items()))
+            result["category_counts"] = dict(sorted(category_counts.items()))
+        return result
 
     def daily_totals(
         self,

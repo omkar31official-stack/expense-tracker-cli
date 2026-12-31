@@ -147,6 +147,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Sort breakdowns by name or total spent (default: name)",
     )
     p_report.add_argument("--reverse", action="store_true", help="Reverse the breakdown order")
+    p_report.add_argument("--with-count", action="store_true", help="Also show expense counts")
     p_report.add_argument("--json", action="store_true", help="Print as JSON")
 
     p_daily = sub.add_parser("daily", help="Show total spent per day for a month")
@@ -1078,9 +1079,18 @@ def main(argv: list[str] | None = None) -> int:
                 args.category,
                 min_amount=args.min_amount,
                 max_amount=args.max_amount,
+                with_count=args.with_count,
             )
             r["months"] = _sort_totals(r["months"], args.sort, args.reverse)
             r["categories"] = _sort_totals(r["categories"], args.sort, args.reverse)
+            if args.with_count:
+                r["month_counts"] = {
+                    month: r["month_counts"][month] for month in r["months"]
+                }
+                r["category_counts"] = {
+                    category: r["category_counts"][category]
+                    for category in r["categories"]
+                }
             if args.json:
                 import json
 
@@ -1088,9 +1098,20 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             print(f"Report for {r['year']}: {r['count']} expense(s), total {r['total']:.2f}")
             for month, total in r["months"].items():
-                print(f"  {month:15} {total:8.2f}")
+                if args.with_count:
+                    print(
+                        f"  {month:15} {total:8.2f}  ({r['month_counts'][month]})"
+                    )
+                else:
+                    print(f"  {month:15} {total:8.2f}")
             for category, total in r["categories"].items():
-                print(f"  {category:15} {total:8.2f}")
+                if args.with_count:
+                    print(
+                        f"  {category:15} {total:8.2f}  "
+                        f"({r['category_counts'][category]})"
+                    )
+                else:
+                    print(f"  {category:15} {total:8.2f}")
             return 0
         month = args.month or datetime.now(timezone.utc).strftime("%Y-%m")
         r = store.report(
@@ -1098,8 +1119,13 @@ def main(argv: list[str] | None = None) -> int:
             args.category,
             min_amount=args.min_amount,
             max_amount=args.max_amount,
+            with_count=args.with_count,
         )
         r["categories"] = _sort_totals(r["categories"], args.sort, args.reverse)
+        if args.with_count:
+            r["category_counts"] = {
+                category: r["category_counts"][category] for category in r["categories"]
+            }
         if args.json:
             import json
 
@@ -1107,7 +1133,13 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         print(f"Report for {r['month']}: {r['count']} expense(s), total {r['total']:.2f}")
         for category, total in r["categories"].items():
-            print(f"  {category:15} {total:8.2f}")
+            if args.with_count:
+                print(
+                    f"  {category:15} {total:8.2f}  "
+                    f"({r['category_counts'][category]})"
+                )
+            else:
+                print(f"  {category:15} {total:8.2f}")
         return 0
 
     if args.command == "daily":

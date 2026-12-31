@@ -231,6 +231,10 @@ expense report --month 2026-01 --sort total
 # Show the smallest totals first
 expense report --month 2026-01 --sort total --reverse
 
+# Show counts alongside report totals
+expense report --month 2026-01 --with-count
+expense report --year 2026 --with-count
+
 # Yearly report with monthly and category totals
 expense report --year 2026
 

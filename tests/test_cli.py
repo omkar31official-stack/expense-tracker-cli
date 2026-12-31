@@ -2325,3 +2325,39 @@ def test_daily_weekly_sort_total(monkeypatch, tmp_path, capsys):
         "2026-W03",
         "2026-W02",
     ]
+
+
+def test_report_with_count(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Jan food 1", "--category", "food", "--date", "2026-01-05"])
+    cli.main(["add", "5", "Jan food 2", "--category", "food", "--date", "2026-01-06"])
+    cli.main(["add", "50", "Jan travel", "--category", "travel", "--date", "2026-01-07"])
+    cli.main(["add", "100", "Feb food", "--category", "food", "--date", "2026-02-05"])
+    cli.main(["add", "30", "Feb travel", "--category", "travel", "--date", "2026-02-06"])
+    capsys.readouterr()
+    assert cli.main(["report", "--month", "2026-01", "--with-count", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["categories"] == {"food": 15.0, "travel": 50.0}
+    assert data["category_counts"] == {"food": 2, "travel": 1}
+    assert cli.main(
+        ["report", "--month", "2026-01", "--with-count", "--sort", "total", "--json"]
+    ) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert list(data["categories"]) == ["travel", "food"]
+    assert list(data["category_counts"]) == ["travel", "food"]
+    assert cli.main(["report", "--year", "2026", "--with-count", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["month_counts"] == {"2026-01": 3, "2026-02": 2}
+    assert data["category_counts"] == {"food": 3, "travel": 2}
+    assert cli.main(
+        ["report", "--year", "2026", "--with-count", "--sort", "total", "--json"]
+    ) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert list(data["months"]) == ["2026-02", "2026-01"]
+    assert list(data["month_counts"]) == ["2026-02", "2026-01"]
+    assert list(data["category_counts"]) == ["food", "travel"]
+    assert cli.main(["report", "--month", "2026-01", "--with-count"]) == 0
+    out = capsys.readouterr().out
+    assert "food" in out and "(2)" in out
