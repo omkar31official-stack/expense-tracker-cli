@@ -1312,6 +1312,12 @@ def main(argv: list[str] | None = None) -> int:
             if args.amount is not None or args.clear or args.list:
                 print("error: use --copy-from alone with --month", file=sys.stderr)
                 return 1
+            if args.copy_from == month:
+                print(
+                    "error: target month must differ from --copy-from",
+                    file=sys.stderr,
+                )
+                return 1
             source = store.get_budget(args.copy_from)
             if source is None:
                 print(f"No budget set for {args.copy_from}.", file=sys.stderr)

@@ -2447,3 +2447,24 @@ def test_date_filter_top_stats_duplicates(monkeypatch, tmp_path, capsys):
     assert all(row["description"] == "B" for row in groups[0])
     assert cli.main(["duplicates", "--date", "2026-01-05", "--json"]) == 0
     assert json.loads(capsys.readouterr().out) == []
+
+
+def test_budget_copy_from_rejects_same_month(monkeypatch, tmp_path, capsys):
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    store.set_budget("2026-01", 100.0)
+    capsys.readouterr()
+    assert cli.main(["budget", "--month", "2026-01", "--copy-from", "2026-01"]) == 1
+    assert "target month must differ from --copy-from" in capsys.readouterr().err
+    assert cli.main(
+        [
+            "budget",
+            "--month",
+            "2026-01",
+            "--copy-from",
+            "2026-01",
+            "--dry-run",
+            "--json",
+        ]
+    ) == 1
+    assert "target month must differ from --copy-from" in capsys.readouterr().err
+    assert store.get_budget("2026-01") == 100.0
