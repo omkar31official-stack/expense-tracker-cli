@@ -70,6 +70,9 @@ expense find lunch --date 2026-01-05
 # Show duplicates in one category
 expense duplicates --category food
 
+# Show duplicates on one date
+expense duplicates --date 2026-01-05
+
 # Only flag duplicates within an amount range
 expense duplicates --min-amount 10 --max-amount 100
 
@@ -108,6 +111,9 @@ expense rename-category food groceries --year 2026
 # Show stats for one year
 expense stats --year 2026
 
+# Show stats for one date
+expense stats --date 2026-01-05
+
 # Include smallest and median in stats
 expense stats --extended
 
@@ -116,6 +122,9 @@ expense stats --min-amount 10 --max-amount 100
 
 # Show the largest expenses in one year
 expense top -n 5 --year 2026
+
+# Show the largest expenses on one date
+expense top -n 5 --date 2026-01-05
 
 # Show the smallest of the top expenses first
 expense top -n 5 --reverse

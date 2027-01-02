@@ -2419,3 +2419,31 @@ def test_date_filter_list_total_find_export(monkeypatch, tmp_path, capsys):
     assert [item["amount"] for item in exported] == [20.0, 30.0]
     assert cli.main(["list", "--date", "2026-13-01"]) == 1
     assert "--date must be YYYY-MM-DD" in capsys.readouterr().err
+
+
+def test_date_filter_top_stats_duplicates(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "A", "--date", "2026-01-05"])
+    cli.main(["add", "50", "B", "--date", "2026-01-05"])
+    cli.main(["add", "30", "C", "--date", "2026-01-06"])
+    cli.main(["add", "50", "B", "--date", "2026-01-06"])
+    cli.main(["add", "50", "B", "--date", "2026-01-06"])
+    capsys.readouterr()
+    assert cli.main(["top", "-n", "2", "--date", "2026-01-05", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert [row["description"] for row in rows] == ["B", "A"]
+    assert cli.main(["stats", "--date", "2026-01-06", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "count": 3,
+        "total": 130.0,
+        "average": 43.33,
+        "largest": 50.0,
+    }
+    assert cli.main(["duplicates", "--date", "2026-01-06", "--json"]) == 0
+    groups = json.loads(capsys.readouterr().out)
+    assert len(groups) == 1 and len(groups[0]) == 2
+    assert all(row["description"] == "B" for row in groups[0])
+    assert cli.main(["duplicates", "--date", "2026-01-05", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == []

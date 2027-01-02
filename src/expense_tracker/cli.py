@@ -136,6 +136,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_stats = sub.add_parser("stats", help="Show count, total, average and largest expense")
     p_stats.add_argument("--month", help="Only this month (YYYY-MM)")
+    p_stats.add_argument("--date", help="Only this date (YYYY-MM-DD)")
     p_stats.add_argument("--year", type=int, help="Only this year (YYYY)")
     p_stats.add_argument("--category", help="Only this category")
     p_stats.add_argument("--min-amount", type=float, help="Only include amounts >= this")
@@ -191,6 +192,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_dups = sub.add_parser("duplicates", help="List expenses that look duplicated")
     p_dups.add_argument("--month", help="Only this month (YYYY-MM)")
+    p_dups.add_argument("--date", help="Only this date (YYYY-MM-DD)")
     p_dups.add_argument("--year", type=int, help="Only this year (YYYY)")
     p_dups.add_argument("--category", help="Only this category")
     p_dups.add_argument("--min-count", type=int, default=2, help="Minimum copies to report (default 2)")
@@ -239,6 +241,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_top = sub.add_parser("top", help="Show the largest expenses")
     p_top.add_argument("-n", type=int, default=5, help="How many to show (default 5)")
     p_top.add_argument("--month", help="Only this month (YYYY-MM)")
+    p_top.add_argument("--date", help="Only this date (YYYY-MM-DD)")
     p_top.add_argument("--year", type=int, help="Only this year (YYYY)")
     p_top.add_argument("--category", help="Only this category")
     p_top.add_argument("--min-amount", type=float, help="Only include amounts >= this")
@@ -1026,6 +1029,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "stats":
+        date_filter = None
+        if args.date is not None:
+            date_filter = _parse_date(args.date)
+            if date_filter is None:
+                print("error: --date must be YYYY-MM-DD", file=sys.stderr)
+                return 1
         s = store.stats(
             args.month,
             args.category,
@@ -1033,6 +1042,7 @@ def main(argv: list[str] | None = None) -> int:
             args.extended,
             min_amount=args.min_amount,
             max_amount=args.max_amount,
+            date=date_filter,
         )
         if args.json:
             import json
@@ -1049,6 +1059,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "top":
+        date_filter = None
+        if args.date is not None:
+            date_filter = _parse_date(args.date)
+            if date_filter is None:
+                print("error: --date must be YYYY-MM-DD", file=sys.stderr)
+                return 1
         if args.n < 0:
             print("error: -n must be >= 0", file=sys.stderr)
             return 1
@@ -1063,6 +1079,7 @@ def main(argv: list[str] | None = None) -> int:
             min_amount=args.min_amount,
             max_amount=args.max_amount,
             offset=args.offset,
+            date=date_filter,
         )
         if args.reverse:
             items = list(reversed(items))
@@ -1233,6 +1250,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "duplicates":
+        date_filter = None
+        if args.date is not None:
+            date_filter = _parse_date(args.date)
+            if date_filter is None:
+                print("error: --date must be YYYY-MM-DD", file=sys.stderr)
+                return 1
         if args.min_count < 2:
             print("error: --min-count must be at least 2", file=sys.stderr)
             return 1
@@ -1244,6 +1267,7 @@ def main(argv: list[str] | None = None) -> int:
             by_category=args.by_category,
             min_amount=args.min_amount,
             max_amount=args.max_amount,
+            date=date_filter,
         )
         if args.sort == "count":
             groups = sorted(groups, key=lambda g: (-len(g), -g[0].amount))

@@ -123,6 +123,7 @@ class ExpenseStore:
         extended: bool = False,
         min_amount: float | None = None,
         max_amount: float | None = None,
+        date: str | None = None,
     ) -> dict[str, float | int]:
         """Return count, total, average and largest expense, optionally filtered."""
         expenses = self.in_month(month) if month else self._load()
@@ -131,6 +132,8 @@ class ExpenseStore:
             expenses = [e for e in expenses if e.created_at.startswith(prefix)]
         if category:
             expenses = [e for e in expenses if e.category == category]
+        if date is not None:
+            expenses = [e for e in expenses if e.created_at[:10] == date]
         if min_amount is not None:
             expenses = [e for e in expenses if e.amount >= min_amount]
         if max_amount is not None:
@@ -165,6 +168,7 @@ class ExpenseStore:
         min_amount: float | None = None,
         max_amount: float | None = None,
         offset: int = 0,
+        date: str | None = None,
     ) -> list[Expense]:
         """Return the n largest expenses, biggest first, optionally filtered."""
         expenses = self.in_month(month) if month else self._load()
@@ -173,6 +177,8 @@ class ExpenseStore:
             expenses = [e for e in expenses if e.created_at.startswith(prefix)]
         if category:
             expenses = [e for e in expenses if e.category == category]
+        if date is not None:
+            expenses = [e for e in expenses if e.created_at[:10] == date]
         if min_amount is not None:
             expenses = [e for e in expenses if e.amount >= min_amount]
         if max_amount is not None:
@@ -441,6 +447,7 @@ class ExpenseStore:
         by_category: bool = False,
         min_amount: float | None = None,
         max_amount: float | None = None,
+        date: str | None = None,
     ) -> list[list[Expense]]:
         """Return groups of expenses that share the same amount and description."""
         groups: dict[tuple, list[Expense]] = {}
@@ -450,6 +457,8 @@ class ExpenseStore:
             expenses = [e for e in expenses if e.created_at.startswith(prefix)]
         if category:
             expenses = [e for e in expenses if e.category == category]
+        if date is not None:
+            expenses = [e for e in expenses if e.created_at[:10] == date]
         if min_amount is not None:
             expenses = [e for e in expenses if e.amount >= min_amount]
         if max_amount is not None:
