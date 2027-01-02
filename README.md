@@ -52,6 +52,9 @@ expense list --category food
 # List only one year
 expense list --year 2026
 
+# List only one date
+expense list --date 2026-01-05
+
 # Skip the first 10 expenses
 expense list --offset 10
 
@@ -60,6 +63,9 @@ expense list --sort category
 
 # Find a description, limited to an amount range
 expense find lunch --min-amount 5 --max-amount 20
+
+# Find on one date
+expense find lunch --date 2026-01-05
 
 # Show duplicates in one category
 expense duplicates --category food
@@ -122,6 +128,9 @@ expense top -n 5 --offset 5
 
 # Export only one year to CSV
 expense export out.csv --year 2026
+
+# Export only one date
+expense export out.csv --date 2026-01-05
 
 # Export to JSON instead of CSV
 expense export backup.json --format json
@@ -282,6 +291,9 @@ expense total
 
 # Show total spent in one year
 expense total --year 2026
+
+# Show total spent on one date
+expense total --date 2026-01-05
 
 # Show total spent on amounts between 10 and 50
 expense total --min-amount 10 --max-amount 50

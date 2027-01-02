@@ -31,6 +31,13 @@ def _sort_totals(
     return totals
 
 
+def _parse_date(value: str) -> str | None:
+    try:
+        return datetime.strptime(value, "%Y-%m-%d").date().isoformat()
+    except ValueError:
+        return None
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="expense", description="Track personal expenses.")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -47,6 +54,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_list = sub.add_parser("list", help="List all expenses")
     p_list.add_argument("--category", help="Only show this category")
     p_list.add_argument("--month", help="Only show this month (YYYY-MM)")
+    p_list.add_argument("--date", help="Only show this date (YYYY-MM-DD)")
     p_list.add_argument("--year", type=int, help="Only show this year (YYYY)")
     p_list.add_argument(
         "--sort",
@@ -62,6 +70,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_list.add_argument("--json", action="store_true", help="Print as JSON")
     p_total = sub.add_parser("total", help="Show total spent")
     p_total.add_argument("--month", help="Only this month (YYYY-MM)")
+    p_total.add_argument("--date", help="Only this date (YYYY-MM-DD)")
     p_total.add_argument("--year", type=int, help="Only this year (YYYY)")
     p_total.add_argument("--category", help="Only this category")
     p_total.add_argument("--min-amount", type=float, help="Only include amounts >= this")
@@ -242,6 +251,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_find.add_argument("query", help="Text to search for")
     p_find.add_argument("--category", help="Only this category")
     p_find.add_argument("--month", help="Only this month (YYYY-MM)")
+    p_find.add_argument("--date", help="Only this date (YYYY-MM-DD)")
     p_find.add_argument("--year", type=int, help="Only this year (YYYY)")
     p_find.add_argument("--min-amount", type=float, help="Only show amounts >= this")
     p_find.add_argument("--max-amount", type=float, help="Only show amounts <= this")
@@ -260,6 +270,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_export = sub.add_parser("export", help="Export expenses to a CSV file")
     p_export.add_argument("path", help="Destination CSV path")
     p_export.add_argument("--month", help="Only this month (YYYY-MM)")
+    p_export.add_argument("--date", help="Only this date (YYYY-MM-DD)")
     p_export.add_argument("--year", type=int, help="Only this year (YYYY)")
     p_export.add_argument("--category", help="Only this category")
     p_export.add_argument("--min-amount", type=float, help="Only include amounts >= this")
@@ -362,11 +373,19 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "list":
+        date_filter = None
+        if args.date is not None:
+            date_filter = _parse_date(args.date)
+            if date_filter is None:
+                print("error: --date must be YYYY-MM-DD", file=sys.stderr)
+                return 1
         expenses = store.list()
         if args.category:
             expenses = [e for e in expenses if e.category == args.category]
         if args.month:
             expenses = [e for e in expenses if e.created_at[:7] == args.month]
+        if date_filter is not None:
+            expenses = [e for e in expenses if e.created_at[:10] == date_filter]
         if args.year is not None:
             expenses = [e for e in expenses if e.created_at[:4] == f"{args.year:04d}"]
         if args.min_amount is not None:
@@ -687,9 +706,17 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "total":
+        date_filter = None
+        if args.date is not None:
+            date_filter = _parse_date(args.date)
+            if date_filter is None:
+                print("error: --date must be YYYY-MM-DD", file=sys.stderr)
+                return 1
         expenses = store.list()
         if args.month:
             expenses = [e for e in expenses if e.created_at[:7] == args.month]
+        if date_filter is not None:
+            expenses = [e for e in expenses if e.created_at[:10] == date_filter]
         if args.year is not None:
             expenses = [e for e in expenses if e.created_at[:4] == f"{args.year:04d}"]
         if args.category:
@@ -769,9 +796,17 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "export":
+        date_filter = None
+        if args.date is not None:
+            date_filter = _parse_date(args.date)
+            if date_filter is None:
+                print("error: --date must be YYYY-MM-DD", file=sys.stderr)
+                return 1
         expenses = store.list()
         if args.month:
             expenses = [e for e in expenses if e.created_at[:7] == args.month]
+        if date_filter is not None:
+            expenses = [e for e in expenses if e.created_at[:10] == date_filter]
         if args.year is not None:
             expenses = [e for e in expenses if e.created_at[:4] == f"{args.year:04d}"]
         if args.category:
@@ -934,11 +969,19 @@ def main(argv: list[str] | None = None) -> int:
         if not query:
             print("error: query must not be empty", file=sys.stderr)
             return 1
+        date_filter = None
+        if args.date is not None:
+            date_filter = _parse_date(args.date)
+            if date_filter is None:
+                print("error: --date must be YYYY-MM-DD", file=sys.stderr)
+                return 1
         matches = store.find(query, args.exact)
         if args.category:
             matches = [e for e in matches if e.category == args.category]
         if args.month:
             matches = [e for e in matches if e.created_at[:7] == args.month]
+        if date_filter is not None:
+            matches = [e for e in matches if e.created_at[:10] == date_filter]
         if args.year is not None:
             matches = [e for e in matches if e.created_at[:4] == f"{args.year:04d}"]
         if args.min_amount is not None:

@@ -2388,3 +2388,34 @@ def test_budget_list_over_budget(monkeypatch, tmp_path, capsys):
     assert json.loads(capsys.readouterr().out) == {}
     assert cli.main(["budget", "--list", "--over-budget"]) == 0
     assert "No matching budgets." in capsys.readouterr().out
+
+
+def test_date_filter_list_total_find_export(monkeypatch, tmp_path, capsys):
+    import json
+
+    _use_tmp_store(monkeypatch, tmp_path)
+    cli.main(["add", "10", "Coffee", "--date", "2026-01-05"])
+    cli.main(["add", "20", "Tea", "--date", "2026-01-06"])
+    cli.main(["add", "30", "Coffee", "--date", "2026-01-06"])
+    capsys.readouterr()
+    assert cli.main(["list", "--date", "2026-01-05", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert len(rows) == 1 and rows[0]["description"] == "Coffee"
+    assert cli.main(["total", "--date", "2026-01-06", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"total": 50.0}
+    assert cli.main(["find", "Coffee", "--date", "2026-01-06", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert len(rows) == 1 and rows[0]["amount"] == 30.0
+    out = tmp_path / "day.json"
+    assert cli.main(
+        ["export", str(out), "--format", "json", "--date", "2026-01-06", "--json"]
+    ) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "path": str(out),
+        "count": 2,
+        "format": "json",
+    }
+    exported = json.loads(out.read_text(encoding="utf-8"))
+    assert [item["amount"] for item in exported] == [20.0, 30.0]
+    assert cli.main(["list", "--date", "2026-13-01"]) == 1
+    assert "--date must be YYYY-MM-DD" in capsys.readouterr().err
