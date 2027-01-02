@@ -1305,7 +1305,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.over_budget and not args.list:
             print("error: use --over-budget with --list", file=sys.stderr)
             return 1
-        if args.dry_run and not args.copy_from:
+        if args.dry_run and not args.copy_from and not args.clear:
             print("error: use --dry-run with --copy-from", file=sys.stderr)
             return 1
         if args.copy_from:
@@ -1418,6 +1418,23 @@ def main(argv: list[str] | None = None) -> int:
             if args.amount is not None:
                 print("error: provide an amount or --clear, not both", file=sys.stderr)
                 return 1
+            if args.dry_run:
+                current = store.get_budget(month)
+                if args.json:
+                    import json
+
+                    print(
+                        json.dumps(
+                            {"month": month, "budget": current, "dry_run": True},
+                            indent=2,
+                        )
+                    )
+                    return 0
+                if current is None:
+                    print(f"No budget set for {month}.")
+                else:
+                    print(f"Would clear budget {current:.2f} for {month}")
+                return 0
             removed = store.clear_budget(month)
             if args.json:
                 import json

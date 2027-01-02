@@ -2468,3 +2468,35 @@ def test_budget_copy_from_rejects_same_month(monkeypatch, tmp_path, capsys):
     ) == 1
     assert "target month must differ from --copy-from" in capsys.readouterr().err
     assert store.get_budget("2026-01") == 100.0
+
+
+def test_budget_clear_dry_run(monkeypatch, tmp_path, capsys):
+    import json
+
+    store = _use_tmp_store(monkeypatch, tmp_path)
+    store.set_budget("2026-04", 250.0)
+    capsys.readouterr()
+    assert cli.main(
+        ["budget", "--month", "2026-04", "--clear", "--dry-run", "--json"]
+    ) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "month": "2026-04",
+        "budget": 250.0,
+        "dry_run": True,
+    }
+    assert store.get_budget("2026-04") == 250.0
+    assert cli.main(["budget", "--month", "2026-04", "--clear", "--dry-run"]) == 0
+    assert "Would clear budget 250.00 for 2026-04" in capsys.readouterr().out
+    assert store.get_budget("2026-04") == 250.0
+    assert cli.main(
+        ["budget", "--month", "2026-05", "--clear", "--dry-run", "--json"]
+    ) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "month": "2026-05",
+        "budget": None,
+        "dry_run": True,
+    }
+    assert cli.main(["budget", "--month", "2026-05", "--clear", "--dry-run"]) == 0
+    assert "No budget set for 2026-05." in capsys.readouterr().out
+    assert cli.main(["budget", "--month", "2026-04", "--clear"]) == 0
+    assert store.get_budget("2026-04") is None
